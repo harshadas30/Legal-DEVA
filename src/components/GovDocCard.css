@@ -1,0 +1,242 @@
+/* ══════════════════════════════════════════
+   GOVERNMENT DOCUMENT CARD
+   ══════════════════════════════════════════ */
+
+.gov-doc-wrapper {
+  margin-top: 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+/* Steps */
+.gov-steps {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.gov-step {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  background: #f0f9ff;
+  border: 1px solid #bae6fd;
+  border-radius: 8px;
+  padding: 10px 14px;
+}
+
+.gov-step-icon {
+  font-size: 18px;
+  flex-shrink: 0;
+  margin-top: 1px;
+}
+
+.gov-step-title {
+  font-size: 12px;
+  font-weight: 800;
+  color: #0369a1;
+  margin-bottom: 2px;
+}
+
+.gov-step-desc {
+  font-size: 11.5px;
+  color: #374151;
+  line-height: 1.5;
+}
+
+/* Document card */
+.gov-doc-card {
+  background: #ffffff;
+  border: 1px solid #d1d5db;
+  border-radius: 8px;
+  padding: 22px 26px;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+  font-size: 12.5px;
+  color: #111827;
+  line-height: 1.7;
+  position: relative;
+}
+
+/* Letterhead */
+.gov-doc-header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 10px;
+}
+
+.gov-doc-emblem {
+  font-size: 28px;
+  flex-shrink: 0;
+}
+
+.gov-doc-title {
+  font-size: 13px;
+  font-weight: 800;
+  color: #1e3a5f;
+  letter-spacing: 0.3px;
+  text-transform: uppercase;
+}
+
+.gov-doc-subtitle {
+  font-size: 11px;
+  color: #64748b;
+  font-weight: 600;
+  letter-spacing: 0.2px;
+}
+
+.gov-doc-divider {
+  border: none;
+  border-top: 2px solid #1e3a5f;
+  margin-bottom: 2px;
+}
+
+/* Double rule effect */
+.gov-doc-divider::after {
+  content: '';
+  display: block;
+  border-top: 1px solid #1e3a5f;
+  margin-top: 3px;
+}
+
+.gov-doc-meta {
+  display: flex;
+  justify-content: flex-end;
+  margin-bottom: 12px;
+  font-size: 12px;
+}
+
+.gov-doc-date span {
+  font-weight: 700;
+}
+
+.gov-doc-to {
+  margin-bottom: 12px;
+  font-size: 12.5px;
+  line-height: 1.6;
+}
+
+.gov-doc-placeholder {
+  color: #b45309;
+  font-style: italic;
+}
+
+.gov-doc-subject {
+  margin-bottom: 12px;
+  font-size: 12.5px;
+  text-decoration: underline;
+  font-weight: 600;
+}
+
+.gov-doc-salutation {
+  margin-bottom: 8px;
+  font-size: 12.5px;
+  font-weight: 600;
+}
+
+.gov-doc-body {
+  margin-bottom: 12px;
+  font-size: 12.5px;
+  line-height: 1.75;
+  text-align: justify;
+}
+
+.gov-doc-table-title {
+  font-size: 12px;
+  font-weight: 700;
+  margin-bottom: 6px;
+  color: #1e3a5f;
+}
+
+.gov-doc-table {
+  width: 100%;
+  border-collapse: collapse;
+  margin-bottom: 14px;
+  font-size: 12px;
+  border: 1px solid #d1d5db;
+}
+
+.gov-doc-table tr:nth-child(even) {
+  background: #f9fafb;
+}
+
+.gov-doc-table td {
+  padding: 5px 8px;
+  vertical-align: top;
+}
+
+.gov-doc-field-num {
+  width: 22px;
+  color: #6b7280;
+  font-weight: 600;
+}
+
+.gov-doc-field-label {
+  font-weight: 600;
+  color: #1e293b;
+  width: 44%;
+}
+
+.gov-doc-field-sep {
+  width: 12px;
+  color: #6b7280;
+}
+
+.gov-doc-field-value {
+  color: #b45309;
+  font-style: italic;
+}
+
+.gov-doc-request {
+  margin-bottom: 8px;
+  font-size: 12.5px;
+  line-height: 1.75;
+  text-align: justify;
+}
+
+.gov-doc-declaration {
+  margin-bottom: 20px;
+  font-size: 12px;
+  font-style: italic;
+  color: #374151;
+}
+
+/* Signature */
+.gov-doc-sign-block {
+  margin-top: 12px;
+}
+
+.gov-doc-closing {
+  font-size: 12.5px;
+  margin-bottom: 28px;
+}
+
+.gov-doc-sign-line {
+  font-size: 13px;
+  color: #374151;
+  margin-bottom: 4px;
+}
+
+.gov-doc-sign-label {
+  font-size: 11px;
+  color: #6b7280;
+  font-style: italic;
+  margin-bottom: 6px;
+}
+
+.gov-doc-sign-fields {
+  font-size: 12px;
+  line-height: 1.8;
+}
+
+/* Tip */
+.gov-doc-tip {
+  background: #fffbeb;
+  border: 1px solid #fde68a;
+  border-radius: 8px;
+  padding: 8px 14px;
+  font-size: 11.5px;
+  color: #92400e;
+  font-weight: 600;
+}

@@ -1,14 +1,16 @@
 import React, { useState, useRef, useEffect } from 'react';
 import ReactMarkdown from 'react-markdown';
-import { Paperclip, Mic, Send } from 'lucide-react';
+import { Paperclip, Mic, Send, Copy, Check, Download } from 'lucide-react';
+import GovDocCard from './GovDocCard';
 import './MitraChat.css';
 
+
 const SUGGESTED = [
-  'Property dispute with neighbor',
-  'How to file a consumer complaint',
-  'Right to Information drafting',
-  'Domestic violence legal help',
-  'माझा जमिनीचा वाद आहे, मी काय करू?',
+  'What are women\'s rights under Domestic Violence Act?',
+  'shetkari hakk kay ahet',
+  'mahila kayda manje kay',
+  'Informal workers rights in India',
+  'महिला कायदा म्हणजे काय?',
 ];
 
 const RECENT_CHATS = [
@@ -20,7 +22,7 @@ const INITIAL_MESSAGES = [
   {
     id: 1,
     role: 'assistant',
-    content: `Hello! I'm **MITRA**, your AI Legal Assistant powered by Legal DEVA.\n\nI can help you understand Indian laws, your legal rights, and guide you through legal procedures.\n\nतुम्ही मला **मराठीत** देखील प्रश्न विचारू शकता! (You can also ask me questions in Marathi!)\n\nHow can I assist you today?`,
+    content: `Hello! I'm **MITRA**, your AI Legal Rights Assistant powered by Legal DEVA.\n\nI answer questions from legal documents covering:\n- 👩 **Women's Rights** (महिला हक्क / महिला अधिकार)\n- 🌾 **Farmers Rights** (शेतकरी हक्क / किसान अधिकार)\n- 👷 **Informal Workers Rights** (असंघटित कामगार हक्क)\n\nYou can ask me in **English**, **मराठी**, or **हिंदी**.`,
     time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
   },
 ];
@@ -30,10 +32,247 @@ export default function MitraChat({ onClose }) {
   const [input, setInput] = useState('');
   const [loading, setLoading] = useState(false);
   const [activeChat, setActiveChat] = useState(null);
+  const [copiedId, setCopiedId] = useState(null);
   const messagesEndRef = useRef(null);
 
   const [isListening, setIsListening] = useState(false);
   const recognitionRef = useRef(null);
+
+  const copyTemplate = (template, msgId) => {
+    if (!template) return;
+    const t = template;
+    const lines = [
+      `${t.dateLabel}: ${t.date}`,
+      `${t.toLabel},`, t.toRecipient, `[${t.stationPlaceholder}]`, `[${t.cityPlaceholder}]`, '',
+      `${t.subjectLabel}: ${t.subject}`, '',
+      `${t.salutation},`, '', t.bodyIntro, '',
+      `${t.tableTitle}:`,
+      ...(t.fields||[]).map((f,i)=>`${i+1}. ${f.label} : [${f.placeholder}]`), '',
+      t.request, '', t.declaration, '', t.closing, '', '------------------------------',
+      `(${t.signatureLabel})`, `${t.nameLabel}: [${t.namePlaceholder}]`,
+      `${t.mobileLabel}: [${t.mobilePlaceholder}]`, `${t.emailLabel}: [${t.emailPlaceholder}]`
+    ];
+    navigator.clipboard.writeText(lines.join('\n')).then(() => {
+      setCopiedId(msgId);
+      setTimeout(() => setCopiedId(null), 2500);
+    });
+  };
+
+  const downloadTemplate = (template, type) => {
+    if (!template) return;
+    const t = template;
+    const lines = [
+      `${t.dateLabel}: ${t.date}`,
+      `${t.toLabel},`, t.toRecipient, `[${t.stationPlaceholder}]`, `[${t.cityPlaceholder}]`, '',
+      `${t.subjectLabel}: ${t.subject}`, '',
+      `${t.salutation},`, '', t.bodyIntro, '',
+      `${t.tableTitle}:`,
+      ...(t.fields||[]).map((f,i)=>`${i+1}. ${f.label} : [${f.placeholder}]`), '',
+      t.request, '', t.declaration, '', t.closing, '', '------------------------------',
+      `(${t.signatureLabel})`, `${t.nameLabel}: [${t.namePlaceholder}]`,
+      `${t.mobileLabel}: [${t.mobilePlaceholder}]`, `${t.emailLabel}: [${t.emailPlaceholder}]`
+    ];
+    const el = document.createElement('a');
+    el.href = URL.createObjectURL(new Blob([lines.join('\n')], {type:'text/plain;charset=utf-8'}));
+    el.download = type === 'lost_phone' ? 'police_complaint_lost_phone.txt' : 'police_complaint_lost_documents.txt';
+    document.body.appendChild(el); el.click(); document.body.removeChild(el);
+  };
+
+  const printTemplateToPDF = (template) => {
+    if (!template) return;
+    const printWindow = window.open('', '_blank', 'width=850,height=900');
+    if (!printWindow) {
+      alert("Please allow popups to save/print the PDF template.");
+      return;
+    }
+    const t = template;
+    const tableRows = (t.fields || []).map((f, i) => `
+      <tr>
+        <td style="padding: 10px 12px; border: 1px solid #cbd5e1; font-weight: bold; width: 40%; background: #f8fafc; color: #1e293b;">${i+1}. ${f.label}</td>
+        <td style="padding: 10px 12px; border: 1px solid #cbd5e1; color: #b45309; font-style: italic; font-weight: bold;">[ ${f.placeholder} ]</td>
+      </tr>
+    `).join('');
+
+    const htmlContent = `
+      <!DOCTYPE html>
+      <html>
+        <head>
+          <title>${t.docTitle}</title>
+          <style>
+            @import url('https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;700&display=swap');
+            body {
+              font-family: 'Times New Roman', Times, serif;
+              line-height: 1.8;
+              color: #0f172a;
+              padding: 50px 60px;
+              max-width: 800px;
+              margin: 0 auto;
+              background-color: #fff;
+            }
+            .header-layout {
+              display: flex;
+              align-items: center;
+              gap: 20px;
+              border-bottom: 3px double #1e3a8a;
+              padding-bottom: 15px;
+              margin-bottom: 25px;
+            }
+            .emblem {
+              font-size: 50px;
+              margin: 0;
+            }
+            .header-text {
+              flex-grow: 1;
+            }
+            .title {
+              font-family: 'Outfit', sans-serif;
+              font-size: 20px;
+              font-weight: 800;
+              color: #1e3a8a;
+              text-transform: uppercase;
+              margin: 0;
+              letter-spacing: 0.5px;
+            }
+            .subtitle {
+              font-family: 'Outfit', sans-serif;
+              font-size: 13px;
+              color: #64748b;
+              margin-top: 4px;
+              font-weight: 600;
+              letter-spacing: 0.3px;
+            }
+            .date-row {
+              text-align: right;
+              font-weight: bold;
+              margin-bottom: 20px;
+              font-size: 14px;
+            }
+            .to-section {
+              margin-bottom: 22px;
+              font-size: 14px;
+              line-height: 1.6;
+            }
+            .subject {
+              font-weight: bold;
+              text-decoration: underline;
+              margin: 20px 0;
+              font-size: 14px;
+              color: #0f172a;
+            }
+            .salutation {
+              font-weight: bold;
+              margin-bottom: 12px;
+              font-size: 14px;
+            }
+            .body-intro, .request, .declaration {
+              text-align: justify;
+              margin-bottom: 20px;
+              font-size: 14px;
+            }
+            .declaration {
+              font-style: italic;
+              color: #334155;
+            }
+            .table-title {
+              font-weight: bold;
+              margin-top: 25px;
+              margin-bottom: 10px;
+              font-size: 14px;
+              color: #1e3a8a;
+            }
+            table {
+              width: 100%;
+              border-collapse: collapse;
+              margin-bottom: 25px;
+              font-size: 13.5px;
+            }
+            .placeholder {
+              color: #b45309;
+              font-style: italic;
+            }
+            .closing-block {
+              margin-top: 50px;
+              display: flex;
+              flex-direction: column;
+              align-items: flex-end;
+              text-align: left;
+            }
+            .closing-wrap {
+              width: 250px;
+            }
+            .sign-line {
+              margin-top: 40px;
+              border-top: 1.5px solid #0f172a;
+              padding-top: 8px;
+              font-size: 13px;
+            }
+            @media print {
+              body {
+                padding: 30px;
+              }
+              @page {
+                margin: 1.5cm;
+              }
+            }
+          </style>
+        </head>
+        <body>
+          <div class="header-layout">
+            <div class="emblem">🇮🇳</div>
+            <div class="header-text">
+              <h1 class="title">${t.docTitle}</h1>
+              <div class="subtitle">${t.docSubtitle}</div>
+            </div>
+          </div>
+          <div class="date-row">
+            ${t.dateLabel}: ${t.date}
+          </div>
+          <div class="to-section">
+            <strong>${t.toLabel},</strong><br/>
+            ${t.toRecipient},<br/>
+            <span class="placeholder">[ ${t.stationPlaceholder} ]</span>,<br/>
+            <span class="placeholder">[ ${t.cityPlaceholder} ]</span>.
+          </div>
+          <div class="subject">
+            ${t.subjectLabel}: ${t.subject}
+          </div>
+          <div class="salutation">${t.salutation},</div>
+          <div class="body-intro">${t.bodyIntro}</div>
+          
+          <div class="table-title">${t.tableTitle}:</div>
+          <table>
+            <tbody>
+              ${tableRows}
+            </tbody>
+          </table>
+          
+          <div class="request">${t.request}</div>
+          <div class="declaration">${t.declaration}</div>
+          
+          <div class="closing-block">
+            <div class="closing-wrap">
+              <strong>${t.closing},</strong>
+              <div class="sign-line">
+                (${t.signatureLabel})<br/>
+                <strong>${t.nameLabel}:</strong> <span class="placeholder">[ ${t.namePlaceholder} ]</span><br/>
+                <strong>${t.mobileLabel}:</strong> <span class="placeholder">[ ${t.mobilePlaceholder} ]</span><br/>
+                <strong>${t.emailLabel}:</strong> <span class="placeholder">[ ${t.emailPlaceholder} ]</span>
+              </div>
+            </div>
+          </div>
+          
+          <script>
+            window.onload = function() {
+              window.print();
+              setTimeout(function() { window.close(); }, 500);
+            };
+          </script>
+        </body>
+      </html>
+    `;
+    printWindow.document.write(htmlContent);
+    printWindow.document.close();
+  };
 
   useEffect(() => {
     const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
@@ -116,14 +355,12 @@ export default function MitraChat({ onClose }) {
       const data = await response.json();
       const responseText = data.text;
 
-      // Update the user's message bubble in the UI with the transliterated Devanagari query
       if (data.transliteratedQuery) {
         setMessages((prev) => prev.map(m => m.id === userMsg.id ? { ...m, content: data.transliteratedQuery } : m));
       }
 
-      // Append document source citations if available
       let finalText = responseText;
-      if (data.sources && data.sources.length > 0) {
+      if (!data.situationType && data.sources && data.sources.length > 0) {
         finalText += `\n\n---\n📚 **Sources:** ${data.sources.map(s => `*${s}*`).join(' · ')}`;
       }
 
@@ -132,6 +369,8 @@ export default function MitraChat({ onClose }) {
         role: 'assistant',
         content: finalText,
         time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+        situationType: data.situationType || null,
+        template: data.template || null,
       };
 
       setMessages((prev) => [...prev, botMsg]);
@@ -169,7 +408,8 @@ export default function MitraChat({ onClose }) {
             </div>
           </div>
 
-          <div className="mitra-sidebar-section">RECENT CHATS</div>
+
+          <div className="mitra-sidebar-section" style={{marginTop:'12px'}}>RECENT CHATS</div>
           {RECENT_CHATS.map((c) => (
             <button
               key={c.id}
@@ -228,11 +468,29 @@ export default function MitraChat({ onClose }) {
                 {msg.role === 'assistant' && (
                   <div className="mitra-msg-avatar">M</div>
                 )}
-                <div className="mitra-msg-bubble">
-                  {/* Using ReactMarkdown to perfectly render Gemini's markdown responses */}
-                  <div className="mitra-msg-text">
-                    <ReactMarkdown>{msg.content}</ReactMarkdown>
-                  </div>
+                <div className={`mitra-msg-bubble ${msg.situationType ? 'mitra-situation-bubble' : ''}`}>
+                  {/* Situation badge */}
+                  {msg.situationType && (
+                    <div className={`mitra-situation-badge mitra-badge-${msg.situationType}`}>
+                      {msg.situationType === 'lost_phone' ? '📱 Lost Phone — Official Complaint Guide' : '🪪 Lost Documents — Official Complaint Guide'}
+                      <span className="mitra-badge-instant">⚡ Instant</span>
+                    </div>
+                  )}
+                  {msg.template ? (
+                    <GovDocCard
+                      template={msg.template}
+                      type={msg.situationType}
+                      copiedId={copiedId}
+                      msgId={msg.id}
+                      onCopy={() => copyTemplate(msg.template, msg.id)}
+                      onDownload={() => downloadTemplate(msg.template, msg.situationType)}
+                      onPrintPDF={() => printTemplateToPDF(msg.template)}
+                    />
+                  ) : (
+                    <div className="mitra-msg-text">
+                      <ReactMarkdown>{msg.content}</ReactMarkdown>
+                    </div>
+                  )}
                   <div className="mitra-msg-time">{msg.time}</div>
                 </div>
                 {msg.role === 'user' && (
@@ -251,6 +509,7 @@ export default function MitraChat({ onClose }) {
             )}
             <div ref={messagesEndRef} />
           </div>
+
 
           {/* Input bar */}
           <div className="mitra-input-bar">

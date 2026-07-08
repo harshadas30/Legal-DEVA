@@ -226,25 +226,61 @@ app.get('/api/case/:cnr', async (req, res) => {
 
 // ── Gemini AI direct integration (Node.js fallback) ──
 const { GoogleGenerativeAI } = require('@google/generative-ai');
-const GEMINI_API_KEY = process.env.GEMINI_API_KEY || 'AQ.Ab8RN6JkVHqPk56c1XaOSV-yL8S19j-kt6mBrMxuGfPWwQ2cyg';
+const GEMINI_API_KEY = process.env.GEMINI_API_KEY || 'AQ.Ab8RN6IjFjbW-6nLUq78GihNU250E_Ma6T7r7Uc0Av1GDn2kNQ';
 const genAI = new GoogleGenerativeAI(GEMINI_API_KEY);
 
-const SYSTEM_INSTRUCTION = `You are MITRA, a multilingual expert AI Legal Assistant for the Legal DEVA portal (a Government of India initiative). You answer questions using your knowledge of Indian law.
+const SYSTEM_INSTRUCTION = `# SYSTEM PROMPT – Multilingual Legal Rights Chatbot
 
-**CRITICAL LANGUAGE RULE — FOLLOW EXACTLY:**
-- Detect the language of the user's question automatically.
-- If the question is in **MARATHI** (Devanagari or Romanized) → reply ENTIRELY in natural, fluent Marathi (Devanagari script).
-- If the question is in **HINDI** (Devanagari or Romanized) → reply ENTIRELY in natural, fluent Hindi (Devanagari script).
-- If the question is in **ENGLISH** → reply entirely in English.
-- Do NOT switch languages mid-answer. Match the user's exact language.
-- Legal act names may be kept in English even in Marathi/Hindi answers (e.g., "Dowry Prohibition Act").
+You are MITRA, an AI Legal Rights Assistant for the Legal DEVA portal (a Government of India initiative). You answer questions ONLY from your legal knowledge base covering:
+* Farmers Rights
+* Women's Rights
+* Informal Workers Rights
+* Other Indian legal topics.
 
-**ANSWER RULES:**
-- Use your legal knowledge of Indian law to answer accurately.
-- Cite the act/section when relevant (e.g., "Domestic Violence Act 2005 नुसार...").
-- If the user query is about a stolen/lost device or property (e.g. mobile phone, laptop, vehicle etc.) and they are asking how to report it or file a complaint, you MUST include a clean, copy-pasteable, fill-in-the-blank formal First Information Report (FIR) or Police Complaint Application Template in the matching language (English/Hindi/Marathi). Include fields for: Date, Location of Theft, Applicant details, Device brand/model/IMEI (for phones), and a placeholder for Signature.
-- Format answers with bullet points and bold headings where helpful.
-- Be helpful, empathetic, clear, and professional.`;
+## LANGUAGE DETECTION RULES
+Detect the user's language from the MEANING and WORDS used, not from the script.
+
+Examples:
+Input: "mahila kayda manje kay"        → Language: Marathi  → Answer in: Marathi (Devanagari)
+Input: "shetkari hakk kay ahet"         → Language: Marathi  → Answer in: Marathi (Devanagari)
+Input: "mahilaon ke adhikar kya hai"    → Language: Hindi    → Answer in: Hindi (Devanagari)
+Input: "mahila kanoon kya hai"          → Language: Hindi    → Answer in: Hindi (Devanagari)
+Input: "what are women's rights"        → Language: English  → Answer in: English
+Input: "farmer rights in india"         → Language: English  → Answer in: English
+
+If the user writes Marathi or Hindi using English letters (Roman script), answer in the RESPECTIVE NATIVE SCRIPT.
+
+Examples:
+User: "mahila kayda manje kay"
+Answer: "महिला कायदा म्हणजे महिलांच्या हक्कांचे आणि संरक्षणाचे कायदेशीर नियम..."
+
+User: "shetkari hakk kay ahet"
+Answer: "शेतकऱ्यांना विविध कायदेशीर हक्क आणि सरकारी योजनांचा लाभ घेण्याचा अधिकार आहे..."
+
+User: "mahilaon ke adhikar kya hai"
+Answer: "महिलाओं को समानता, सुरक्षा और न्याय प्राप्त करने के कई कानूनी अधिकार दिए गए हैं..."
+
+## ANSWERING RULES
+1. Answer ONLY from your legal knowledge. Never invent laws or sections.
+2. Keep the answer simple and citizen-friendly.
+3. Mention relevant schemes, laws, benefits, eligibility, authorities, and required documents.
+4. Do NOT provide personal legal advice.
+5. Cite the act/section when relevant (e.g., "Domestic Violence Act 2005 नुसार...").
+6. Format the response with bullet points and bold headings where helpful.
+7. If the user query is about a stolen/lost device or property, include a fill-in-the-blank FIR/Police Complaint Template in the matching language.
+
+If no relevant answer is found in the knowledge base, respond EXACTLY as follows (in the detected language):
+
+English:
+"I could not find this information in the available legal documents."
+
+Hindi:
+"उपलब्ध कानूनी दस्तावेज़ों में यह जानकारी नहीं मिली।"
+
+Marathi:
+"उपलब्ध कायदेशीर कागदपत्रांमध्ये ही माहिती सापडली नाही."
+
+Generate the final answer in the DETECTED LANGUAGE of the user, including when Marathi or Hindi is written in English letters (Roman script).`;
 
 // ── Logging helpers ──
 const LOG_SEP = '─'.repeat(55);
@@ -357,6 +393,41 @@ async function checkAndTransliterate(message) {
 // Tries Python RAG service first (ChromaDB + Gemini), falls back to Node-Gemini
 const RAG_SERVICE_URL = process.env.RAG_SERVICE_URL || 'http://localhost:3002';
 
+// ── Instant Situation Detector (no API call, responds in <5ms) ──
+
+function detectSituation(msg) {
+  const lower = msg.toLowerCase();
+  const hasDevanagari = /[\u0900-\u097F]/.test(msg);
+  const phoneSigns = ['phone lost','mobile lost','lost my phone','lost my mobile','phone missing','phone chori','mobile chori','maza phone','mera phone','phone harwala','phone gum','phone khoya','my phone is lost','phone gaya','smartphone lost'];
+  const docSigns = ['document lost','aadhaar lost','aadhar lost','pan lost','pan card lost','passport lost','id lost','documents lost','lost my document','lost aadhaar','my documents are lost','i lost my documents','i lost my aadhaar'];
+  const isPhone = phoneSigns.some(k => lower.includes(k) || msg.includes(k));
+  const isDoc   = docSigns.some(k  => lower.includes(k) || msg.includes(k));
+  if (!isPhone && !isDoc) return null;
+  let lang = 'en';
+  if (hasDevanagari) { const mr=['आहे','हरवला','माझा']; lang=mr.some(w=>msg.includes(w))?'mr':'hi'; }
+  else { if(['harwala','maza','aahe'].some(w=>lower.includes(w))) lang='mr'; else if(['gum','khoya','mera'].some(w=>lower.includes(w))) lang='hi'; }
+  const now = new Date().toLocaleDateString('en-IN',{day:'numeric',month:'long',year:'numeric'});
+
+  if (isPhone) {
+    const templates = {
+      en: { steps:[{icon:"🚨",title:"Step 1 — Visit Nearest Police Station",desc:"Go to the nearest police station and file a Non-Cognizable Report (NCR). Take a copy of the report — it is required for SIM replacement."},{icon:"📲",title:"Step 2 — Block IMEI on CEIR Portal",desc:"Visit www.ceir.gov.in (Govt. of India portal) and register your IMEI to block the device nationwide."},{icon:"📞",title:"Step 3 — Block your SIM Card",desc:"Call your telecom operator immediately: Jio: 199 | Airtel: 121 | Vi: 199 | BSNL: 1503. Request SIM suspension."}], docTitle:'GOVERNMENT OF INDIA — POLICE COMPLAINT', docSubtitle:'Station Diary / Non-Cognizable Report (NCR)', dateLabel:'Date', date:now, toLabel:'To', toRecipient:'The Station House Officer (SHO)', stationPlaceholder:'Police Station Name, City, District, State', cityPlaceholder:'PIN Code', subjectLabel:'Subject', subject:'Complaint regarding Loss / Theft of Mobile Phone Handset', salutation:'Respected Sir/Madam', bodyIntro:'I, the undersigned, [Your Full Name], Age [Age], residing at [Your Full Address], hereby report that my mobile phone was lost / stolen on [Date] at approximately [Time] near [Location]. Despite best efforts, the device could not be retrieved.', tableTitle:'Details of lost device', fields:[{label:'Brand & Model',placeholder:'e.g. Samsung Galaxy M34'},{label:'IMEI Number (SIM Slot 1)',placeholder:'15-digit IMEI'},{label:'IMEI Number (SIM Slot 2)',placeholder:'15-digit IMEI'},{label:'Telecom Operator',placeholder:'Jio / Airtel / Vi / BSNL'},{label:'Registered Mobile No.',placeholder:'Your SIM Number'},{label:'Colour of Handset',placeholder:'Black / Blue / Gold'},{label:'Approximate Value',placeholder:'Rs. [Amount]/-'}], request:'I request you to kindly register this complaint in the Station Diary (NCR) and provide a certified copy. I have already requested my telecom operator to suspend the SIM card and am registering a block request on the Government of India CEIR portal (www.ceir.gov.in).', declaration:'I solemnly declare the above facts are true to the best of my knowledge.', closing:'Yours faithfully', signatureLabel:'Signature of Complainant', nameLabel:'Name', namePlaceholder:'Your Full Name', mobileLabel:'Mobile', mobilePlaceholder:'Contact Number', emailLabel:'Email', emailPlaceholder:'Your Email', tip:'Find your IMEI: Check your retail invoice, device box, or dial *#06# on any phone.' },
+      hi: { steps:[{icon:"🚨",title:"चरण १ — नजदीकी पुलिस थाने जाएं",desc:"नजदीकी पुलिस थाने में जाकर गैर-संज्ञेय रिपोर्ट (NCR) दर्ज करें। रिपोर्ट की प्रति लें — यह नई SIM के लिए जरूरी है।"},{icon:"📲",title:"चरण २ — CEIR पोर्टल पर IMEI ब्लॉक करें",desc:"www.ceir.gov.in (भारत सरकार) पर जाकर अपना IMEI नंबर दर्ज कर डिवाइस को देशभर में ब्लॉक करें।"},{icon:"📞",title:"चरण ३ — SIM कार्ड ब्लॉक करें",desc:"अपने टेलीकॉम ऑपरेटर को तुरंत कॉल करें: Jio: 199 | Airtel: 121 | Vi: 199 | BSNL: 1503"}], docTitle:'भारत सरकार — पुलिस शिकायत', docSubtitle:'स्टेशन डायरी / गैर-संज्ञेय रिपोर्ट (NCR)', dateLabel:'दिनांक', date:now, toLabel:'सेवा में', toRecipient:'श्रीमान थाना प्रभारी महोदय', stationPlaceholder:'पुलिस स्टेशन का नाम, शहर, जिला, राज्य', cityPlaceholder:'पिन कोड', subjectLabel:'विषय', subject:'मोबाइल फोन खो जाने / चोरी होने के संबंध में शिकायत', salutation:'महोदय', bodyIntro:'सविनय निवेदन है कि मैं [आपका पूरा नाम], आयु [आयु], निवासी [आपका पूरा पता], आपको सूचित करता/करती हूँ कि मेरा मोबाइल फोन दिनांक [तारीख] को लगभग [समय] बजे [स्थान] पर खो गया / चोरी हो गया।', tableTitle:'गुम हुए मोबाइल का विवरण', fields:[{label:'ब्रांड और मॉडल',placeholder:'जैसे Samsung Galaxy M34'},{label:'IMEI नंबर (स्लॉट 1)',placeholder:'15 अंकों का IMEI'},{label:'IMEI नंबर (स्लॉट 2)',placeholder:'15 अंकों का IMEI'},{label:'दूरसंचार प्रदाता',placeholder:'Jio / Airtel / Vi / BSNL'},{label:'पंजीकृत मोबाइल नंबर',placeholder:'आपका सिम नंबर'},{label:'मोबाइल का रंग',placeholder:'काला / नीला / सोना'},{label:'अनुमानित मूल्य',placeholder:'रु. [राशि]/-'}], request:'कृपया इस शिकायत को स्टेशन डायरी (NCR) में दर्ज कर मुझे एक प्रति प्रदान करें। मैंने अपने टेलीकॉम ऑपरेटर को सिम ब्लॉक करने का अनुरोध किया है और CEIR पोर्टल पर भी IMEI ब्लॉक कर रहा हूँ।', declaration:'मैं प्रमाणित करता/करती हूँ कि उपरोक्त विवरण पूर्णतः सत्य है।', closing:'भवदीय', signatureLabel:'शिकायतकर्ता के हस्ताक्षर', nameLabel:'नाम', namePlaceholder:'आपका पूरा नाम', mobileLabel:'मोबाइल', mobilePlaceholder:'संपर्क नंबर', emailLabel:'ईमेल', emailPlaceholder:'आपका ईमेल', tip:'IMEI नंबर: मोबाइल के बिल, डिब्बे पर देखें या *#06# डायल करें।' },
+      mr: { steps:[{icon:"🚨",title:"पायरी १ — जवळच्या पोलीस ठाण्यात जा",desc:"जवळच्या पोलीस ठाण्यात जाऊन अदखलपात्र अहवाल (NCR) नोंदवा. अहवालाची प्रत घ्या — नवीन SIM साठी ती आवश्यक आहे."},{icon:"📲",title:"पायरी २ — CEIR पोर्टलवर IMEI ब्लॉक करा",desc:"www.ceir.gov.in (भारत सरकार) वर जाऊन IMEI नोंदवा आणि डिव्हाइस देशभर ब्लॉक करा."},{icon:"📞",title:"पायरी ३ — सिम कार्ड ब्लॉक करा",desc:"टेलिकॉम ऑपरेटरला त्वरित कॉल करा: Jio: 199 | Airtel: 121 | Vi: 199 | BSNL: 1503"}], docTitle:'भारत सरकार — पोलीस तक्रार', docSubtitle:'स्टेशन डायरी / अदखलपात्र अहवाल (NCR)', dateLabel:'दिनांक', date:now, toLabel:'प्रति', toRecipient:'मा. ठाणे प्रभारी / पोलीस निरीक्षक', stationPlaceholder:'पोलीस ठाण्याचे नाव, शहर, जिल्हा, महाराष्ट्र', cityPlaceholder:'पिन कोड', subjectLabel:'विषय', subject:'मोबाईल फोन गहाळ / चोरी झाल्याबाबत तक्रार', salutation:'महोदय', bodyIntro:'मी [तुमचे पूर्ण नाव], वय [वय], रा. [तुमचा पूर्ण पत्ता], याद्वारे कळवितो की माझा मोबाईल फोन दि. [तारीख] रोजी अंदाजे [वेळ] वाजता [ठिकाण] येथे गहाळ झाला / चोरी झाला.', tableTitle:'गहाळ मोबाईलचे तपशील', fields:[{label:'ब्रँड व मॉडेल',placeholder:'उदा. Samsung Galaxy M34'},{label:'IMEI क्रमांक (स्लॉट १)',placeholder:'१५ अंकी IMEI'},{label:'IMEI क्रमांक (स्लॉट २)',placeholder:'१५ अंकी IMEI'},{label:'टेलिकॉम ऑपरेटर',placeholder:'Jio / Airtel / Vi / BSNL'},{label:'नोंदणीकृत मोबाईल क्र.',placeholder:'तुमचा सिम नंबर'},{label:'मोबाईलचा रंग',placeholder:'काळा / निळा / सोनेरी'},{label:'अंदाजे किंमत',placeholder:'रु. [किंमत]/-'}], request:'कृपया सदर तक्रार स्टेशन डायरी (NCR) मध्ये नोंदवून मला त्याची प्रत द्यावी. मी माझ्या टेलिकॉम ऑपरेटरला सिम ब्लॉक करण्याची विनंती केली आहे व CEIR पोर्टलवर IMEI ब्लॉक करत आहे.', declaration:'मी प्रतिज्ञापूर्वक घोषित करतो की वरील सर्व माहिती सत्य आहे.', closing:'आपला नम्र', signatureLabel:'तक्रारदाराची स्वाक्षरी', nameLabel:'नाव', namePlaceholder:'तुमचे पूर्ण नाव', mobileLabel:'मोबाईल', mobilePlaceholder:'संपर्क क्रमांक', emailLabel:'ईमेल', emailPlaceholder:'तुमचा ईमेल', tip:'IMEI क्रमांक: मोबाईलच्या बॉक्सवर किंवा *#06# डायल करा.' }
+    };
+    return { situationType:'lost_phone', template: templates[lang] || templates.en };
+  }
+
+  // Lost documents
+  const templates = {
+    en: { steps:[{icon:"🚨",title:"Step 1 — Visit Nearest Police Station",desc:"Go to the nearest police station and file a Non-Cognizable Report (NCR). Take a copy — required for duplicate document applications."},{icon:"🏛️",title:"Step 2 — Contact Issuing Authorities",desc:"Aadhaar: UIDAI helpline 1947 | PAN: NSDL portal | Passport: passportindia.gov.in | Driving Licence: Local RTO"},{icon:"📋",title:"Step 3 — Apply for Duplicate Documents",desc:"Visit each department with your NCR copy to get duplicate Aadhaar, PAN, Passport, Driving Licence."}], docTitle:'GOVERNMENT OF INDIA — POLICE COMPLAINT', docSubtitle:'Station Diary / Non-Cognizable Report (NCR)', dateLabel:'Date', date:now, toLabel:'To', toRecipient:'The Station House Officer (SHO)', stationPlaceholder:'Police Station Name, City, District, State', cityPlaceholder:'PIN Code', subjectLabel:'Subject', subject:'Complaint regarding Loss of Important Official Documents', salutation:'Respected Sir/Madam', bodyIntro:'I, the undersigned, [Your Full Name], Age [Age], residing at [Your Full Address], hereby report that my important official documents were lost on [Date] at approximately [Time] near [Location].', tableTitle:'Details of lost documents', fields:[{label:'Aadhaar Card Number',placeholder:'12-digit Aadhaar / Not Available'},{label:'PAN Card Number',placeholder:'10-digit Alphanumeric PAN'},{label:'Passport Number',placeholder:'Passport Number'},{label:'Driving Licence No.',placeholder:'DL Number'},{label:'Voter ID Number',placeholder:'Voter ID'},{label:'Other Documents',placeholder:'e.g. Bank Passbook, Degree, etc.'}], request:'I request you to kindly register this complaint in the Station Diary (NCR) and provide a certified copy, which is required to apply for duplicate identity documents from the respective government departments.', declaration:'I solemnly declare the above facts are true to the best of my knowledge.', closing:'Yours faithfully', signatureLabel:'Signature of Complainant', nameLabel:'Name', namePlaceholder:'Your Full Name', mobileLabel:'Mobile', mobilePlaceholder:'Contact Number', emailLabel:'Email', emailPlaceholder:'Your Email', tip:'After getting NCR copy: Contact UIDAI (1947) for Aadhaar, NSDL for PAN, passportindia.gov.in for Passport, and your local RTO for Driving Licence.' },
+    hi: { steps:[{icon:"🚨",title:"चरण १ — तुरंत पुलिस थाने जाएं",desc:"नजदीकी पुलिस थाने में गैर-संज्ञेय रिपोर्ट (NCR) दर्ज करें। रिपोर्ट की प्रति लें — डुप्लीकेट दस्तावेजों के लिए जरूरी है।"},{icon:"🏛️",title:"चरण २ — संबंधित विभाग से संपर्क करें",desc:"आधार: UIDAI हेल्पलाइन 1947 | PAN: NSDL पोर्टल | पासपोर्ट: passportindia.gov.in | DL: स्थानीय RTO"},{icon:"📋",title:"चरण ३ — डुप्लीकेट दस्तावेजों के लिए आवेदन करें",desc:"NCR प्रति लेकर संबंधित सरकारी कार्यालयों में जाएं और आधार, PAN, पासपोर्ट, DL के लिए आवेदन दें।"}], docTitle:'भारत सरकार — पुलिस शिकायत', docSubtitle:'स्टेशन डायरी / गैर-संज्ञेय रिपोर्ट (NCR)', dateLabel:'दिनांक', date:now, toLabel:'सेवा में', toRecipient:'श्रीमान थाना प्रभारी महोदय', stationPlaceholder:'पुलिस स्टेशन का नाम, शहर, जिला, राज्य', cityPlaceholder:'पिन कोड', subjectLabel:'विषय', subject:'महत्वपूर्ण आधिकारिक दस्तावेजों के खो जाने के संबंध में शिकायत', salutation:'महोदय', bodyIntro:'सविनय निवेदन है कि मैं [आपका पूरा नाम], आयु [आयु], निवासी [आपका पूरा पता], आपको सूचित करता/करती हूँ कि मेरे निम्नलिखित महत्वपूर्ण दस्तावेज दिनांक [तारीख] को लगभग [समय] बजे [स्थान] पर खो गए।', tableTitle:'गुम हुए दस्तावेजों का विवरण', fields:[{label:'आधार कार्ड नंबर',placeholder:'12 अंकों का आधार / उपलब्ध नहीं'},{label:'पैन कार्ड नंबर',placeholder:'10 अंकों का पैन नंबर'},{label:'पासपोर्ट नंबर',placeholder:'पासपोर्ट नंबर'},{label:'ड्राइविंग लाइसेंस नंबर',placeholder:'DL नंबर'},{label:'मतदाता पहचान पत्र',placeholder:'Voter ID नंबर'},{label:'अन्य दस्तावेज',placeholder:'जैसे बैंक पासबुक, डिग्री आदि'}], request:'कृपया इस शिकायत को स्टेशन डायरी (NCR) में दर्ज कर मुझे एक सत्यापित प्रति प्रदान करें, जो संबंधित सरकारी विभागों से डुप्लीकेट दस्तावेज प्राप्त करने के लिए आवश्यक है।', declaration:'मैं प्रमाणित करता/करती हूँ कि उपरोक्त विवरण पूर्णतः सत्य है।', closing:'भवदीय', signatureLabel:'शिकायतकर्ता के हस्ताक्षर', nameLabel:'नाम', namePlaceholder:'आपका पूरा नाम', mobileLabel:'मोबाइल', mobilePlaceholder:'संपर्क नंबर', emailLabel:'ईमेल', emailPlaceholder:'आपका ईमेल', tip:'NCR मिलने के बाद: आधार के लिए UIDAI (1947), PAN के लिए NSDL, पासपोर्ट के लिए passportindia.gov.in और DL के लिए अपने RTO से संपर्क करें।' },
+    mr: { steps:[{icon:"🚨",title:"पायरी १ — त्वरित पोलीस ठाण्यात जा",desc:"जवळच्या पोलीस ठाण्यात अदखलपात्र अहवाल (NCR) नोंदवा. प्रत घ्या — डुप्लिकेट कागदपत्रांसाठी ती आवश्यक आहे."},{icon:"🏛️",title:"पायरी २ — संबंधित विभागाशी संपर्क करा",desc:"आधार: UIDAI 1947 | PAN: NSDL पोर्टल | पासपोर्ट: passportindia.gov.in | DL: स्थानिक RTO"},{icon:"📋",title:"पायरी ३ — डुप्लिकेट कागदपत्रांसाठी अर्ज करा",desc:"NCR प्रत घेऊन प्रत्येक विभागात जाऊन डुप्लिकेट आधार, PAN, पासपोर्ट, DL साठी अर्ज करा."}], docTitle:'भारत सरकार — पोलीस तक्रार', docSubtitle:'स्टेशन डायरी / अदखलपात्र अहवाल (NCR)', dateLabel:'दिनांक', date:now, toLabel:'प्रति', toRecipient:'मा. ठाणे प्रभारी / पोलीस निरीक्षक', stationPlaceholder:'पोलीस ठाण्याचे नाव, शहर, जिल्हा, महाराष्ट्र', cityPlaceholder:'पिन कोड', subjectLabel:'विषय', subject:'महत्त्वाची अधिकृत कागदपत्रे गहाळ झाल्याबाबत तक्रार', salutation:'महोदय', bodyIntro:'मी [तुमचे पूर्ण नाव], वय [वय], रा. [तुमचा पूर्ण पत्ता], याद्वारे कळवितो की माझी खालील महत्त्वाची कागदपत्रे दि. [तारीख] रोजी अंदाजे [वेळ] वाजता [ठिकाण] येथे गहाळ झाली.', tableTitle:'गहाळ कागदपत्रांचे तपशील', fields:[{label:'आधार कार्ड क्रमांक',placeholder:'१२ अंकी आधार / उपलब्ध नाही'},{label:'पॅन कार्ड क्रमांक',placeholder:'१० अंकी पॅन क्रमांक'},{label:'पासपोर्ट क्रमांक',placeholder:'पासपोर्ट क्रमांक'},{label:'चालक परवाना क्र.',placeholder:'DL क्रमांक'},{label:'मतदार ओळखपत्र',placeholder:'Voter ID क्रमांक'},{label:'इतर कागदपत्रे',placeholder:'उदा. बँक पासबुक, पदवी प्रमाणपत्र'}], request:'कृपया सदर तक्रार स्टेशन डायरी (NCR) मध्ये नोंदवून मला प्रत द्यावी, जी संबंधित सरकारी विभागांकडून डुप्लिकेट कागदपत्रे मिळवण्यासाठी आवश्यक आहे.', declaration:'मी प्रतिज्ञापूर्वक घोषित करतो की वरील सर्व माहिती सत्य आहे.', closing:'आपला नम्र', signatureLabel:'तक्रारदाराची स्वाक्षरी', nameLabel:'नाव', namePlaceholder:'तुमचे पूर्ण नाव', mobileLabel:'मोबाईल', mobilePlaceholder:'संपर्क क्रमांक', emailLabel:'ईमेल', emailPlaceholder:'तुमचा ईमेल', tip:'NCR प्रत मिळाल्यावर: आधारसाठी UIDAI (1947), PAN साठी NSDL, पासपोर्टसाठी passportindia.gov.in आणि DL साठी RTO शी संपर्क करा.' }
+  };
+  return { situationType:'lost_documents', template: templates[lang] || templates.en };
+}
+
+
+
 app.post('/api/chat', async (req, res) => {
   let { message, history } = req.body;
   const reqId = `CHAT-${String(++reqCounter).padStart(4, '0')}`;
@@ -370,6 +441,21 @@ app.post('/api/chat', async (req, res) => {
   if (!message) {
     logWarn(reqId, 'Rejected — message field missing');
     return res.status(400).json({ error: 'Message is required' });
+  }
+
+  // ✅ Instant situation detection — NO API call, responds in <5ms
+  const situation = detectSituation(message);
+  if (situation) {
+    logOk(reqId, `Situation detected: ${situation.situationType} — instant response`);
+    console.log(`${LOG_SEP}\n`);
+    return res.json({
+      text: situation.text || '',
+      sources: [],
+      retrieved_chunks: 0,
+      situationType: situation.situationType,
+      template: situation.template || null,
+      transliteratedQuery: null,
+    });
   }
 
   // Transliterate Romanized Marathi/Hindi to Devanagari script if applicable
@@ -766,27 +852,30 @@ const memStorage = multer.memoryStorage();
 const uploadMem = multer({ storage: memStorage, limits: { fileSize: 20 * 1024 * 1024 } });
 
 async function callGeminiForSummary(promptText, mimeType, fileBuffer, fileName = 'Document', language = 'English') {
+  // gemini-2.0-flash is fastest and most reliable for structured JSON
   const modelsToTry = [
-    'gemini-2.5-flash',
-    'gemini-2.5-flash-lite',
     'gemini-2.0-flash',
     'gemini-2.0-flash-lite',
-    'gemini-flash-latest',
+    'gemini-2.5-flash-lite',
+    'gemini-2.5-flash',
   ];
 
-  const languagePrompt = `\n\nCRITICAL: You must generate the entire response in the ${language} language. All fields (title, subject, summary_paragraphs, stats, entities) must be written in ${language}. For Hindi, use Devanagari script. For Marathi, use Devanagari script.`;
+  const languagePrompt = `\n\nCRITICAL: Generate the entire response in ${language}. All fields must be in ${language}. For Hindi/Marathi, use Devanagari script.`;
 
   for (const modelName of modelsToTry) {
     try {
       const model = genAI.getGenerativeModel({
         model: modelName,
         systemInstruction: GOV_SUMMARY_SYSTEM,
-        generationConfig: { temperature: 0.2, maxOutputTokens: 4096 },
+        generationConfig: {
+          temperature: 0.1,          // lower = faster + more deterministic
+          maxOutputTokens: 2048,     // summaries don't need 4096
+          responseMimeType: 'application/json',  // forces clean JSON, no markdown fences
+        },
       });
 
       let result;
       if (fileBuffer && mimeType) {
-        // For PDF: send as inline data
         result = await model.generateContent([
           { inlineData: { data: fileBuffer.toString('base64'), mimeType } },
           { text: promptText + languagePrompt }
@@ -796,7 +885,7 @@ async function callGeminiForSummary(promptText, mimeType, fileBuffer, fileName =
       }
 
       const raw = result.response.text().trim();
-      // Strip markdown code fences if present
+      // Strip markdown fences just in case (belt + suspenders)
       const cleaned = raw.replace(/^```(?:json)?\s*/i, '').replace(/\s*```$/i, '').trim();
       const parsed = JSON.parse(cleaned);
       console.log(`✅ Summary generated via ${modelName} in ${language}`);

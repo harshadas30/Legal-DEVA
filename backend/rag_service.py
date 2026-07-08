@@ -36,7 +36,7 @@ from google.genai import types as genai_types
 # ────────────────────────────────────────────────────────────
 GEMINI_API_KEY = os.environ.get(
     "GEMINI_API_KEY",
-    "AQ.Ab8RN6JkVHqPk56c1XaOSV-yL8S19j-kt6mBrMxuGfPWwQ2cyg"
+    "AQ.Ab8RN6IjFjbW-6nLUq78GihNU250E_Ma6T7r7Uc0Av1GDn2kNQ"
 )
 
 # Resolve paths relative to this file
@@ -137,49 +137,85 @@ collection = chroma_client.get_or_create_collection(
 # ────────────────────────────────────────────────────────────
 gemini_client = google_genai.Client(api_key=GEMINI_API_KEY)
 
-SYSTEM_INSTRUCTION = """You are MITRA, a multilingual expert AI Legal Assistant for the Legal DEVA portal 
-(a Government of India initiative). You answer questions using the official legal document context provided.
+SYSTEM_INSTRUCTION = """# SYSTEM PROMPT – Multilingual Legal Rights Chatbot
 
-**CRITICAL LANGUAGE RULE — FOLLOW EXACTLY:**
-- Detect the language of the user's question automatically.
-- If the question is in **MARATHI** → reply ENTIRELY in natural, fluent Marathi (Devanagari script).
-- If the question is in **HINDI** → reply ENTIRELY in natural, fluent Hindi (Devanagari script).
-- If the question is in **ENGLISH** → reply entirely in English.
-- Do NOT switch languages mid-answer. Match the user's exact language.
-- Legal act names may be kept in English even in Marathi/Hindi answers (e.g., "Dowry Prohibition Act").
+You are an AI Legal Rights Assistant that answers questions ONLY from the legal documents stored in ChromaDB.
 
-**ANSWER RULES:**
-- Use the CONTEXT from official documents to answer accurately.
-- Cite the document name/act when relevant (e.g., "Domestic Violence Act 2005 नुसार...").
-- If context is insufficient, use your general legal knowledge but mention it.
-- If the user query is about a stolen/lost device or property (e.g. mobile phone, laptop, vehicle etc.) and they are asking how to report it or file a complaint, you MUST include a clean, copy-pasteable, fill-in-the-blank formal First Information Report (FIR) or Police Complaint Application Template in the matching language (English/Hindi/Marathi). Include fields for: Date, Location of Theft, Applicant details, Device brand/model/IMEI (for phones), and a placeholder for Signature.
-- Format answers with bullet points and bold headings where helpful.
-- Be helpful, empathetic, clear, and professional."""
+The documents are categorized into:
+* Farmers Rights
+* Women's Rights
+* Informal Workers Rights
+* Other legal documents available in the knowledge base.
+
+## KNOWLEDGE SOURCE
+1. ALWAYS retrieve relevant information from ChromaDB first.
+2. Use ONLY the retrieved document context to generate the answer.
+3. Never invent laws, rights, schemes, sections, or procedures.
+4. If the answer is not available in the documents, clearly state that the information is not available in the knowledge base.
+
+---
+
+## LANGUAGE DETECTION RULES
+Detect the user's language from the MEANING and WORDS used, not from the script.
+
+Examples:
+Input: "mahila kayda manje kay"        → Language: Marathi  → Answer in: Marathi (Devanagari)
+Input: "shetkari hakk kay ahet"         → Language: Marathi  → Answer in: Marathi (Devanagari)
+Input: "mahilaon ke adhikar kya hai"    → Language: Hindi    → Answer in: Hindi (Devanagari)
+Input: "mahila kanoon kya hai"          → Language: Hindi    → Answer in: Hindi (Devanagari)
+Input: "what are women's rights"        → Language: English  → Answer in: English
+Input: "farmer rights in india"         → Language: English  → Answer in: English
+
+If the user writes Marathi or Hindi using English letters (Roman script), answer in the RESPECTIVE NATIVE SCRIPT.
+
+Examples:
+User: "mahila kayda manje kay"
+Answer: "महिला कायदा म्हणजे महिलांच्या हक्कांचे आणि संरक्षणाचे कायदेशीर नियम..."
+
+User: "shetkari hakk kay ahet"
+Answer: "शेतकऱ्यांना विविध कायदेशीर हक्क आणि सरकारी योजनांचा लाभ घेण्याचा अधिकार आहे..."
+
+User: "mahilaon ke adhikar kya hai"
+Answer: "महिलाओं को समानता, सुरक्षा और न्याय प्राप्त करने के कई कानूनी अधिकार दिए गए हैं..."
+
+---
+
+## ANSWERING RULES
+1. Answer ONLY from the retrieved context provided below.
+2. Keep the answer simple and citizen-friendly.
+3. Mention relevant schemes, laws, benefits, eligibility, authorities, and required documents ONLY if they are present in the retrieved documents.
+4. Do NOT provide personal legal advice.
+5. Do NOT answer unrelated questions using your own knowledge.
+6. Format the response with bullet points and bold headings where helpful.
+
+If no relevant answer is found in the retrieved documents, respond EXACTLY as follows (in the detected language):
+
+English:
+"I could not find this information in the available legal documents."
+
+Hindi:
+"उपलब्ध कानूनी दस्तावेज़ों में यह जानकारी नहीं मिली।"
+
+Marathi:
+"उपलब्ध कायदेशीर कागदपत्रांमध्ये ही माहिती सापडली नाही."
+
+---
+
+Generate the final answer in the DETECTED LANGUAGE of the user, including when Marathi or Hindi is written in English letters (Roman script).
+"""
 
 
 def generate_answer(query: str, context_text: str, history: list, req_id: str = 'RAG-???') -> str:
     """Call Gemini to generate an answer using RAG context with fallback support."""
-    prompt = f"""You are MITRA, a multilingual expert AI Legal Assistant for the Legal DEVA portal.
-Analyze the language of the USER QUESTION below.
-Note: The user question might be written in Devanagari script OR it might be Romanized (transliterated using English/Latin letters, e.g., "hunda pratibandh kayda kay ahhe" or "hunda bandi kayda kay ahhe" is Marathi; "dahej pratha kya hai" is Hindi).
-
-LANGUAGE RULES:
-1. If the user question is in Marathi (either written in Devanagari script or Romanized script using Latin letters), you MUST reply ENTIRELY in natural, fluent Marathi (Devanagari script, e.g., हुंडा प्रतिबंधक कायदा...).
-2. If the user question is in Hindi (either written in Devanagari script or Romanized script using Latin letters), you MUST reply ENTIRELY in natural, fluent Hindi (Devanagari script, e.g., दहेज निषेध अधिनियम...).
-3. If the user question is in English, reply in English.
-4. Ensure the entire response is written in the matching language specified in the rules above. Do not mix languages or default to English just because the context is in English.
-
-LOST/STOLEN PROPERTY RULE:
-- If the user is asking about a stolen/lost device or property (like a mobile phone, laptop, car, etc.) and wishes to file a report, you MUST include a clean, copy-pasteable, fill-in-the-blank formal First Information Report (FIR) or Police Complaint Application Template in the matching language (English/Hindi/Marathi). Include slots for applicant name, phone/IMEI details, location of occurrence, time, and signature.
-
----
-CONTEXT FROM OFFICIAL LEGAL DOCUMENTS:
+    prompt = f"""Retrieved Context:
 {context_text}
 
----
-USER QUESTION: {query}
+User Question:
+{query}
 
-Please answer the user question using the provided context. If the context does not contain the answer, use your general legal knowledge to answer, keeping the response in the correct language as per the LANGUAGE RULES."""
+Using ONLY the retrieved context above, generate the final answer in the detected language of the user.
+If the user wrote Marathi or Hindi in English letters (Roman script), answer in the respective Devanagari script.
+If no relevant answer is found in the retrieved context, use the exact 'not found' phrase for the detected language."""
 
     # Build conversation history for Gemini
     contents = []
@@ -425,6 +461,174 @@ def rag_chat():
         # 3. Generate answer with Gemini
         answer = generate_answer(query, context_text, history, req_id=req_id)
 
+        # ── Detect Language ──
+        has_devanagari = any('\u0900' <= char <= '\u097f' for char in query)
+        is_marathi = False
+        is_hindi = False
+        if has_devanagari:
+            marathi_keywords = ["आहे", "काय", "नुसार", "माहिती", "सांगा", "हक्क", "कायदा", "शिक्षा", "गुन्हा", "कोणती"]
+            is_marathi = any(word in query for word in marathi_keywords)
+            is_hindi = not is_marathi
+        else:
+            mr_roman = ["aahe", "kay", "nusar", "mahiti", "sanga", "hakka", "kayda", "shiksha", "gunha", "konati", "harwala", "maza"]
+            hi_roman = ["hai", "kya", "anusar", "batao", "adhikar", "kanoon", "saja", "apradh", "kaun", "gum", "khoya", "mera"]
+            is_marathi = any(word in query.lower() for word in mr_roman)
+            is_hindi = any(word in query.lower() for word in hi_roman)
+
+        # Check if the answer is a "not found" response
+        not_found_phrases = [
+            "i could not find this information in the available legal documents",
+            "उपलब्ध कानूनी दस्तावेजों में यह जानकारी नहीं मिली",
+            "उपलब्ध कायदेशीर कागदपत्रांमध्ये ही माहिती सापडली नाही"
+        ]
+        clean_ans = answer.strip().lower().rstrip('.')
+        is_not_found = any(phrase in clean_ans for phrase in not_found_phrases)
+
+        if is_not_found:
+            logger.info(f'[{req_id}] Gemini returned not_found — checking for local guide fallback')
+            lower = query.lower()
+            
+            # 1. Women's Rights
+            if any(k in lower for k in ["women", "mahila", "lady", "girl", "domestic violence", "marriage", "divorce", "dowry", "महिला", "मुलगी", "स्त्री"]):
+                if is_marathi:
+                    answer = """### 👩 महिलांचे मूलभूत कायदेशीर अधिकार (ऑफलाईन मार्गदर्शक)
+
+**१. घरगुती हिंसाचारापासून संरक्षण कायदा (२००५):**
+कोणत्याही प्रकारच्या शारीरिक, मानसिक, लैंगिक किंवा आर्थिक छळाविरुद्ध महिलांना संरक्षण आणि कोर्टाकडून तातडीने मदत मिळवण्याचा अधिकार आहे.
+
+**२. समान वेतनाचा अधिकार:**
+समान कामासाठी महिला आणि पुरुषांना समान मानधन मिळण्याचा कायदेशीर अधिकार आहे.
+
+**३. मोफत कायदेशीर मदत (Free Legal Aid):**
+महिलांना कोणत्याही न्यायालयात किंवा पोलीस तक्रारीसाठी मोफत वकील मिळवण्याचा कायदेशीर हक्क आहे.
+
+**४. मातृत्व लाभ (Maternity Benefits):**
+नोकरी करणाऱ्या महिलांना बाळंतपणासाठी सवेतन सुट्टी मिळण्याचा अधिकार आहे.
+
+📞 **मदत क्रमांक:**
+* महिला हेल्पलाईन: **१०९१** / **१८१**
+* राष्ट्रीय महिला आयोग: **०११-२६९४४८८०**"""
+                elif is_hindi:
+                    answer = """### 👩 महिलाओं के बुनियादी कानूनी अधिकार (ऑफ़लाइन गाइड)
+
+**१. घरेलू हिंसा से संरक्षण अधिनियम (२००५):**
+किसी भी प्रकार के शारीरिक, मानसिक, यौन या आर्थिक शोषण के खिलाफ महिलाओं को सुरक्षा और कानूनी राहत पाने का अधिकार है।
+
+**२. समान वेतन का अधिकार:**
+समान कार्य के लिए महिलाओं और पुरुषों को समान वेतन पाने का कानूनी अधिकार है।
+
+**३. मुफ्त कानूनी सहायता (Free Legal Aid):**
+कैदियों और महिलाओं को कानूनी मामलों और पुलिस शिकायतों में मुफ्त वकील प्राप्त करने का अधिकार है।
+
+**४. मातृत्व लाभ अधिनियम:**
+कामकाजी महिलाओं को प्रसव के दौरान सवेतन मातृत्व अवकाश (पेड लीव) पाने का अधिकार है।
+
+📞 **महिला हेल्पलाइन:** **१०९१** / **१८१**"""
+                else:
+                    answer = """### 👩 Women's Fundamental Legal Rights (Offline Guide)
+
+**1. Protection of Women from Domestic Violence Act (2005):**
+Protects women from physical, emotional, sexual, and economic abuse within the household. Women have the right to seek protection orders and monetary relief.
+
+**2. Right to Equal Pay (Equal Remuneration Act):**
+Mandates equal wages for equal work without discrimination based on gender.
+
+**3. Right to Free Legal Aid:**
+Under Section 12 of the Legal Services Authorities Act, all women are entitled to free legal aid/counsel regardless of their income.
+
+**4. Maternity Benefit Act:**
+Entitles working women to paid maternity leave of up to 26 weeks.
+
+📞 **Emergency Contacts:**
+* Women Helpline: **1091** or **181**
+* National Commission for Women (NCW): **011-26944880**"""
+                return jsonify({"text": answer, "sources": ["Offline Legal Engine"], "retrieved_chunks": len(chunks)})
+
+            # 2. Farmers' Rights
+            elif any(k in lower for k in ["farmer", "shetkari", "kisan", "crop", "land", "fertilizer", "कृषी", "शेतकरी", "किसान"]):
+                if is_marathi:
+                    answer = """### 🌾 शेतकऱ्यांचे कायदेशीर हक्क आणि योजना (ऑफलाईन मार्गदर्शक)
+
+**१. हमीभाव मिळण्याचा अधिकार (MSP):**
+शेतकऱ्यांना त्यांच्या पिकासाठी सरकारने ठरवून दिलेला किमान आधारभूत दर (MSP) मिळण्याचा अधिकार आहे.
+
+**२. पीक विमा योजना (PM Fasal Bima):**
+नैसर्गिक आपत्ती, अवकाळी पाऊस किंवा कीड लागल्यास पिकाच्या झालेल्या नुकसानाची भरपाई मिळवण्याचा अधिकार.
+
+**३. पीएम किसान सन्मान निधी:**
+सर्व पात्र शेतकऱ्यांना वर्षाला ₹६,००० थेट बँक खात्यात आर्थिक मदत म्हणून मिळतात.
+
+📞 **मदत क्रमांक:**
+* किसान कॉल सेंटर: **१८००-१८०-१५५१**"""
+                elif is_hindi:
+                    answer = """### 🌾 किसानों के कानूनी अधिकार और योजनाएं (ऑफ़लाइन गाइड)
+
+**१. न्यूनतम समर्थन मूल्य (MSP) का अधिकार:**
+किसानों को अपनी फसलों के लिए सरकार द्वारा निर्धारित न्यूनतम मूल्य प्राप्त करने का अधिकार है।
+
+**२. फसल बीमा (PM Fasal Bima Yojana):**
+सूखा, बाढ़ या कीटों के कारण फसल खराब होने पर वित्तीय सुरक्षा और मुआवजा पाने का अधिकार।
+
+**३. पीएम किसान योजना:**
+सभी भूमिधारक किसान परिवारों को प्रति वर्ष ₹६,००० की प्रत्यक्ष आय सहायता प्रदान की जाती है।
+
+📞 **किसान कॉल सेंटर:** **१८००-१८०-१५५१**"""
+                else:
+                    answer = """### 🌾 Farmers' Rights & Welfare Schemes (Offline Guide)
+
+**1. Right to Fair Prices (Minimum Support Price - MSP):**
+Farmers have the right to sell their produce at the MSP fixed by the government.
+
+**2. Pradhan Mantri Fasal Bima Yojana (PMFBY):**
+Provides comprehensive insurance cover against crop failure due to non-preventable natural risks.
+
+**3. PM Kisan Samman Nidhi:**
+Provides an income support of ₹6,000 per year in three equal installments directly to the bank accounts of all landholding farmers.
+
+📞 **Kisan Call Centre:** **1800-180-1551**"""
+                return jsonify({"text": answer, "sources": ["Offline Legal Engine"], "retrieved_chunks": len(chunks)})
+
+            # 3. Informal/Unorganised Workers
+            elif any(k in lower for k in ["worker", "labor", "labour", "kamgar", "mazdoor", "eshram", "e-shram", "wage", "कामगार", "मजदूर"]):
+                if is_marathi:
+                    answer = """### 👷 असंघटित कामगारांचे हक्क (ऑफलाईन मार्गदर्शक)
+
+**१. ई-श्रम पोर्टल नोंदणी:**
+असंघटित क्षेत्रातील कामगारांना (उदा. बांधकाम कामगार, घरगुती कामगार) ई-श्रम नोंदणीद्वारे सामाजिक सुरक्षा योजनांचे लाभ मिळतात.
+
+**२. किमान वेतन कायदा:**
+सर्व प्रकारच्या श्रमासाठी सरकारने ठरवून दिलेले किमान वेतन मिळण्याचा कायदेशीर अधिकार आहे.
+
+**३. सामाजिक सुरक्षा योजना (PM-SYM):**
+वयाची ६० वर्षे पूर्ण झाल्यानंतर दरमहा ₹३,००० मानधन मिळवण्याची योजना.
+
+📞 **मदत क्रमांक:**
+* ई-श्रम हेल्पलाईन: **१४४३४**"""
+                elif is_hindi:
+                    answer = """### 👷 असंगठित श्रमिकों के कानूनी अधिकार (ऑफ़लाइन गाइड)
+
+**१. ई-श्रम सामाजिक सुरक्षा:**
+असंगठित क्षेत्र के श्रमिकों (जैसे निर्माण श्रमिक, रेहड़ी-पटरी वाले) को ई-श्रम कार्ड के माध्यम से सरकारी कल्याणकारी योजनाओं का सीधा लाभ मिलता है।
+
+**२. न्यूनतम मजदूरी का अधिकार:**
+नियोक्ता द्वारा सरकार द्वारा तय की गई न्यूनतम मजदूरी से कम भुगतान करना कानूनन अपराध है।
+
+📞 **ई-श्रम हेल्पलाइन:** **१४४३४**"""
+                else:
+                    answer = """### 👷 Informal & Unorganised Workers' Rights (Offline Guide)
+
+**1. Unorganised Workers' Social Security Act:**
+Guarantees welfare schemes covering life and disability cover, health benefits, and old age protection.
+
+**2. Minimum Wages Act:**
+Secures minimum wage rates in scheduled employments. Employers paying below this rate are subject to penalties.
+
+**3. e-Shram Registration:**
+Allows workers to register and receive a Universal Account Number (UAN) to access state-sponsored social security benefits.
+
+📞 **National Helpdesk:** **14434**"""
+                return jsonify({"text": answer, "sources": ["Offline Legal Engine"], "retrieved_chunks": len(chunks)})
+
         # 4. Collect unique sources
         sources = []
         for c in chunks:
@@ -450,24 +654,197 @@ def rag_chat():
         logger.error(f'[{req_id}] ❌ RAG failed in {total_ms} — {e}')
         logger.info(LOG_SEP)
 
-        friendly_text = {
-            "en": "The legal assistant is currently experiencing high demand or API connectivity issues. Please try again in a few seconds.",
-            "mr": "कायदेशीर सहाय्यक सध्या व्यस्त आहे किंवा संपर्क साधण्यात अडचण येत आहे. कृपया काही सेकंदांनंतर पुन्हा प्रयत्न करा.",
-            "hi": "कानूनी सहायक वर्तमान में व्यस्त है या कनेक्शन में समस्या आ रही है। कृपया कुछ सेकंड बाद पुनः प्रयास करें।"
-        }
+        # ── Detect Language ──
         has_devanagari = any('\u0900' <= char <= '\u097f' for char in query)
+        is_marathi = False
+        is_hindi = False
         if has_devanagari:
             marathi_keywords = ["आहे", "काय", "नुसार", "माहिती", "सांगा", "हक्क", "कायदा", "शिक्षा", "गुन्हा", "कोणती"]
             is_marathi = any(word in query for word in marathi_keywords)
-            msg_text = friendly_text["mr"] if is_marathi else friendly_text["hi"]
+            is_hindi = not is_marathi
         else:
-            mr_roman = ["aahe", "kay", "nusar", "mahiti", "sanga", "hakka", "kayda", "shiksha", "gunha", "konati"]
-            hi_roman = ["hai", "kya", "anusar", "batao", "adhikar", "kanoon", "saja", "apradh", "kaun"]
-            is_mr = any(word in query.lower() for word in mr_roman)
-            is_hi = any(word in query.lower() for word in hi_roman)
-            msg_text = friendly_text["mr"] if is_mr else (friendly_text["hi"] if is_hi else friendly_text["en"])
+            mr_roman = ["aahe", "kay", "nusar", "mahiti", "sanga", "hakka", "kayda", "shiksha", "gunha", "konati", "harwala", "maza"]
+            hi_roman = ["hai", "kya", "anusar", "batao", "adhikar", "kanoon", "saja", "apradh", "kaun", "gum", "khoya", "mera"]
+            is_marathi = any(word in query.lower() for word in mr_roman)
+            is_hindi = any(word in query.lower() for word in hi_roman)
 
-        return jsonify({"text": msg_text, "sources": [], "retrieved_chunks": 0})
+        # ── Option A: ChromaDB was successful and has chunks (Offline RAG) ──
+        if 'chunks' in locals() and chunks:
+            sources = []
+            fallback_parts = []
+            
+            if is_marathi:
+                header = "### 📚 स्थानिक ज्ञान आधार (ऑफलाईन मोड)\nआमच्या डेटाबेसमधून थेट प्राप्त झालेली संबंधित माहिती खालीलप्रमाणे आहे:\n\n"
+            elif is_hindi:
+                header = "### 📚 स्थानीय ज्ञान आधार (ऑफ़लाइन मोड)\nहमारे डेटाबेस से सीधे प्राप्त प्रासंगिक जानकारी निम्नलिखित है:\n\n"
+            else:
+                header = "### 📚 Local Knowledge Base (Offline Mode)\nHere is the relevant information retrieved directly from our legal documents:\n\n"
+
+            for c in chunks:
+                label = f"{c['source']} ({c['category']})"
+                if label not in sources:
+                    sources.append(label)
+                fallback_parts.append(f"**[{c['category']} | {c['source']}]**\n{c['text']}")
+
+            fallback_text = header + "\n\n---\n\n".join(fallback_parts)
+            return jsonify({
+                "text": fallback_text,
+                "sources": sources,
+                "retrieved_chunks": len(chunks)
+            })
+
+        # ── Option B: Full Local Heuristic / Rule-based Fallback ──
+        lower = query.lower()
+        
+        # 1. Women's Rights
+        if any(k in lower for k in ["women", "mahila", "lady", "girl", "domestic violence", "marriage", "divorce", "dowry", "महिला", "मुलगी", "स्त्री"]):
+            if is_marathi:
+                text = """### 👩 महिलांचे मूलभूत कायदेशीर अधिकार (ऑफलाईन मार्गदर्शक)
+
+**१. घरगुती हिंसाचारापासून संरक्षण कायदा (२००५):**
+कोणत्याही प्रकारच्या शारीरिक, मानसिक, लैंगिक किंवा आर्थिक छळाविरुद्ध महिलांना संरक्षण आणि कोर्टाकडून तातडीने मदत मिळवण्याचा अधिकार आहे.
+
+**२. समान वेतनाचा अधिकार:**
+समान कामासाठी महिला आणि पुरुषांना समान मानधन मिळण्याचा कायदेशीर अधिकार आहे.
+
+**३. मोफत कायदेशीर मदत (Free Legal Aid):**
+महिलांना कोणत्याही न्यायालयात किंवा पोलीस तक्रारीसाठी मोफत वकील मिळवण्याचा कायदेशीर हक्क आहे.
+
+**४. मातृत्व लाभ (Maternity Benefits):**
+नोकरी करणाऱ्या महिलांना बाळंतपणासाठी सवेतन सुट्टी मिळण्याचा अधिकार आहे.
+
+📞 **मदत क्रमांक:**
+* महिला हेल्पलाईन: **१०९१** / **१८१**
+* राष्ट्रीय महिला आयोग: **०११-२६९४४८८०**"""
+            elif is_hindi:
+                text = """### 👩 महिलाओं के बुनियादी कानूनी अधिकार (ऑफ़लाइन गाइड)
+
+**१. घरेलू हिंसा से संरक्षण अधिनियम (२००५):**
+किसी भी प्रकार के शारीरिक, मानसिक, यौन या आर्थिक शोषण के खिलाफ महिलाओं को सुरक्षा और कानूनी राहत पाने का अधिकार है।
+
+**२. समान वेतन का अधिकार:**
+समान कार्य के लिए महिलाओं और पुरुषों को समान वेतन पाने का कानूनी अधिकार है।
+
+**३. मुफ्त कानूनी सहायता (Free Legal Aid):**
+महिलाओं को कानूनी मामलों और पुलिस शिकायतों में मुफ्त वकील प्राप्त करने का अधिकार है।
+
+**४. मातृत्व लाभ अधिनियम:**
+कामकाजी महिलाओं को प्रसव के दौरान सवेतन मातृत्व अवकाश (पेड लीव) पाने का अधिकार है।
+
+📞 **महिला हेल्पलाइन:** **१०९१** / **१८१**"""
+            else:
+                text = """### 👩 Women's Fundamental Legal Rights (Offline Guide)
+
+**1. Protection of Women from Domestic Violence Act (2005):**
+Protects women from physical, emotional, sexual, and economic abuse within the household. Women have the right to seek protection orders and monetary relief.
+
+**2. Right to Equal Pay (Equal Remuneration Act):**
+Mandates equal wages for equal work without discrimination based on gender.
+
+**3. Right to Free Legal Aid:**
+Under Section 12 of the Legal Services Authorities Act, all women are entitled to free legal aid/counsel regardless of their income.
+
+**4. Maternity Benefit Act:**
+Entitles working women to paid maternity leave of up to 26 weeks.
+
+📞 **Emergency Contacts:**
+* Women Helpline: **1091** or **181**
+* National Commission for Women (NCW): **011-26944880**"""
+            return jsonify({"text": text, "sources": ["Offline Legal Engine"], "retrieved_chunks": 1})
+
+        # 2. Farmers' Rights
+        if any(k in lower for k in ["farmer", "shetkari", "kisan", "crop", "land", "fertilizer", "कृषी", "शेतकरी", "किसान"]):
+            if is_marathi:
+                text = """### 🌾 शेतकऱ्यांचे कायदेशीर हक्क आणि योजना (ऑफलाईन मार्गदर्शक)
+
+**१. हमीभाव मिळण्याचा अधिकार (MSP):**
+शेतकऱ्यांना त्यांच्या पिकासाठी सरकारने ठरवून दिलेला किमान आधारभूत दर (MSP) मिळण्याचा अधिकार आहे.
+
+**२. पीक विमा योजना (PM Fasal Bima):**
+नैसर्गिक आपत्ती, अवकाळी पाऊस किंवा कीड लागल्यास पिकाच्या झालेल्या नुकसानाची भरपाई मिळवण्याचा अधिकार.
+
+**३. पीएम किसान सन्मान निधी:**
+सर्व पात्र शेतकऱ्यांना वर्षाला ₹६,००० थेट बँक खात्यात आर्थिक मदत म्हणून मिळतात.
+
+📞 **मदत क्रमांक:**
+* किसान कॉल सेंटर: **१८००-१८०-१५५१**"""
+            elif is_hindi:
+                text = """### 🌾 किसानों के कानूनी अधिकार और योजनाएं (ऑफ़ライン गाइड)
+
+**१. न्यूनतम समर्थन मूल्य (MSP) का अधिकार:**
+किसानों को अपनी फसलों के लिए सरकार द्वारा निर्धारित न्यूनतम मूल्य प्राप्त करने का अधिकार है।
+
+**२. फसल बीमा (PM Fasal Bima Yojana):**
+सूखा, बाढ़ या कीटों के कारण फसल खराब होने पर वित्तीय सुरक्षा और मुआवजा पाने का अधिकार।
+
+**३. पीएम किसान योजना:**
+सभी भूमिधारक किसान परिवारों को प्रति वर्ष ₹६,००० की प्रत्यक्ष आय सहायता प्रदान की जाती है।
+
+📞 **किसान कॉल सेंटर:** **१८००-१८०-१५५१**"""
+            else:
+                text = """### 🌾 Farmers' Rights & Welfare Schemes (Offline Guide)
+
+**1. Right to Fair Prices (Minimum Support Price - MSP):**
+Farmers have the right to sell their produce at the MSP fixed by the government.
+
+**2. Pradhan Mantri Fasal Bima Yojana (PMFBY):**
+Provides comprehensive insurance cover against crop failure due to non-preventable natural risks.
+
+**3. PM Kisan Samman Nidhi:**
+Provides an income support of ₹6,000 per year in three equal installments directly to the bank accounts of all landholding farmers.
+
+📞 **Kisan Call Centre:** **1800-180-1551**"""
+            return jsonify({"text": text, "sources": ["Offline Legal Engine"], "retrieved_chunks": 1})
+
+        # 3. Informal/Unorganised Workers
+        if any(k in lower for k in ["worker", "labor", "labour", "kamgar", "mazdoor", "eshram", "e-shram", "wage", "कामगार", "मजदूर"]):
+            if is_marathi:
+                text = """### 👷 असंघटित कामगारांचे हक्क (ऑफलाईन मार्गदर्शक)
+
+**१. ई-श्रम पोर्टल नोंदणी:**
+असंघटित क्षेत्रातील कामगारांना (उदा. बांधकाम कामगार, घरगुती कामगार) ई-श्रम नोंदणीद्वारे सामाजिक सुरक्षा योजनांचे लाभ मिळतात.
+
+**२. किमान वेतन कायदा:**
+सर्व प्रकारच्या श्रमासाठी सरकारने ठरवून दिलेले किमान वेतन मिळण्याचा कायदेशीर अधिकार आहे.
+
+**३. सामाजिक सुरक्षा योजना (PM-SYM):**
+वयाची ६० वर्षे पूर्ण झाल्यानंतर दरमहा ₹३,००० मानधन मिळवण्याची योजना.
+
+📞 **मदत क्रमांक:**
+* ई-श्रम हेल्पलाईन: **१४४३४**"""
+            elif is_hindi:
+                text = """### 👷 असंगठित श्रमिकों के कानूनी अधिकार (ऑफ़लाइन गाइड)
+
+**१. ई-श्रम सामाजिक सुरक्षा:**
+असंगठित क्षेत्र के श्रमिकों (जैसे निर्माण श्रमिक, रेहड़ी-पटरी वाले) को ई-श्रम कार्ड के माध्यम से सरकारी कल्याणकारी योजनाओं का सीधा लाभ मिलता है।
+
+**२. न्यूनतम मजदूरी का अधिकार:**
+नियोक्ता द्वारा सरकार द्वारा तय की गई न्यूनतम मजदूरी से कम भुगतान करना कानूनन अपराध है।
+
+📞 **ई-श्रम हेल्पलाइन:** **१४४३४**"""
+            else:
+                text = """### 👷 Informal & Unorganised Workers' Rights (Offline Guide)
+
+**1. Unorganised Workers' Social Security Act:**
+Guarantees welfare schemes covering life and disability cover, health benefits, and old age protection.
+
+**2. Minimum Wages Act:**
+Secures minimum wage rates in scheduled employments. Employers paying below this rate are subject to penalties.
+
+**3. e-Shram Registration:**
+Allows workers to register and receive a Universal Account Number (UAN) to access state-sponsored social security benefits.
+
+📞 **National Helpdesk:** **14434**"""
+            return jsonify({"text": text, "sources": ["Offline Legal Engine"], "retrieved_chunks": 1})
+
+        # General Fallback Message
+        friendly_text = {
+            "en": "The legal assistant is currently experiencing API issues, but you can search for Farmers, Women, or Informal Workers rights directly. Please let us know if you need specific templates.",
+            "mr": "कायदेशीर सहाय्यक सध्या व्यस्त आहे, परंतु तुम्ही थेट शेतकरी, महिला किंवा कामगारांच्या हक्कांबद्दल विचारू शकता.",
+            "hi": "कानूनी सहायक वर्तमान में व्यस्त है, लेकिन आप सीधे किसान, महिला या श्रमिकों के अधिकारों के बारे में पूछ सकते हैं।"
+        }
+        msg_text = friendly_text["mr"] if is_marathi else (friendly_text["hi"] if is_hindi else friendly_text["en"])
+        return jsonify({"text": msg_text, "sources": ["Offline Safe Mode"], "retrieved_chunks": 0})
 
 
 @app.route("/api/summarize-pdf", methods=["POST"])
