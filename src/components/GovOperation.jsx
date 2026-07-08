@@ -100,6 +100,23 @@ export default function GovOperation() {
   const [isRegenerating, setIsRegenerating] = useState(false);
   const [activeSidebar, setActiveSidebar] = useState('Operations Workbench');
   const [highlightedEntity, setHighlightedEntity] = useState(null);
+  const [summaryLang, setSummaryLang] = useState('English');
+
+  const handleLangChange = (lang) => {
+    if (!uploadedFile && !rawTextContent) {
+      setSummaryLang(lang);
+      return;
+    }
+    setSummaryLang(lang);
+    const newLogTime = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+
+    if (uploadedFileType === 'pdf') {
+      generateAISummaryForPDF(uploadedFile, uploadedFileName, newLogTime, lang);
+    } else {
+      const textToSummarize = rawTextContent || editedParas.join('\n');
+      generateAISummaryForText(textToSummarize, uploadedFileName, newLogTime, lang);
+    }
+  };
 
   // Document contents state
   const [docData, setDocData] = useState(null);
@@ -230,22 +247,22 @@ export default function GovOperation() {
   };
 
   // Dynamic AI Summarization functions calling Flask service on port 3002
-  const generateAISummaryForText = async (text, name, newLogTime) => {
+  const generateAISummaryForText = async (text, name, newLogTime, lang = 'English') => {
     setIsRegenerating(true);
     setLogs(prev => [
       ...prev,
-      { time: newLogTime, message: 'Initiating AI text summarization...' }
+      { time: newLogTime, message: `Initiating AI text summarization in ${lang}...` }
     ]);
-    
+
     try {
-      const response = await fetch(`http://${window.location.hostname}:3002/api/summarize-text`, {
+      const response = await fetch(`http://${window.location.hostname}:3001/api/summarize-text`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ text })
+        body: JSON.stringify({ text, filename: name, language: lang })
       });
-      
+
       if (!response.ok) throw new Error('Summarization endpoint returned error status');
-      
+
       const resData = await response.json();
       if (resData.success && resData.data) {
         const aiData = resData.data;
@@ -260,14 +277,14 @@ export default function GovOperation() {
           },
           entities: aiData.entities || []
         });
-        
+
         setEditedSubject(aiData.subject || `Review of Document: ${name}`);
         setEditedParas(aiData.summary_paragraphs || [text]);
         setLogs(prev => [
           ...prev,
-          { time: newLogTime, message: `AI summary successfully generated for ${name}.` }
+          { time: newLogTime, message: `AI summary successfully generated in ${lang} for ${name}.` }
         ]);
-        showToast('AI Summary generated successfully!');
+        showToast(`AI Summary generated successfully in ${lang}!`);
       } else {
         throw new Error('Invalid response structure');
       }
@@ -293,24 +310,25 @@ export default function GovOperation() {
     }
   };
 
-  const generateAISummaryForPDF = async (file, name, newLogTime) => {
+  const generateAISummaryForPDF = async (file, name, newLogTime, lang = 'English') => {
     setIsRegenerating(true);
     setLogs(prev => [
       ...prev,
-      { time: newLogTime, message: 'Uploading and summarizing PDF via AI...' }
+      { time: newLogTime, message: `Uploading and summarizing PDF via AI in ${lang}...` }
     ]);
-    
+
     const formData = new FormData();
     formData.append('file', file);
-    
+    formData.append('language', lang);
+
     try {
-      const response = await fetch(`http://${window.location.hostname}:3002/api/summarize-pdf`, {
+      const response = await fetch(`http://${window.location.hostname}:3001/api/summarize-pdf`, {
         method: 'POST',
         body: formData
       });
-      
+
       if (!response.ok) throw new Error('PDF summarization endpoint returned error status');
-      
+
       const resData = await response.json();
       if (resData.success && resData.data) {
         const aiData = resData.data;
@@ -325,15 +343,15 @@ export default function GovOperation() {
           },
           entities: aiData.entities || []
         });
-        
+
         setEditedSubject(aiData.subject || `Review of PDF: ${name}`);
         setEditedParas(aiData.summary_paragraphs || []);
-        
+
         setLogs(prev => [
           ...prev,
-          { time: newLogTime, message: `AI Summary generated for ${name}.` }
+          { time: newLogTime, message: `AI Summary generated in ${lang} for ${name}.` }
         ]);
-        showToast('AI Summary generated successfully!');
+        showToast(`AI Summary generated successfully in ${lang}!`);
         setActiveTab('summary'); // Automatically switch to summary tab
       } else {
         throw new Error('Invalid response structure');
@@ -392,7 +410,7 @@ export default function GovOperation() {
       setUploadedFileType('pdf');
       const url = URL.createObjectURL(file);
       setUploadedFileUrl(url);
-      
+
       // Setup temporary loading state, then call AI summarizer
       setDocData({
         title: 'PROCESSING DOCUMENT...',
@@ -403,7 +421,7 @@ export default function GovOperation() {
       });
       setEditedSubject('Generating AI Summary...');
       setEditedParas(['Please wait while the Sovereign AI parses and generates a professional summary for the document...']);
-      
+
       generateAISummaryForPDF(file, name, newLogTime);
     } else if (extension === 'txt') {
       setUploadedFileType('txt');
@@ -524,53 +542,53 @@ export default function GovOperation() {
 
     const combinedText = editedParas.join('\n');
 
-    fetch(`http://${window.location.hostname}:3002/api/summarize-text`, {
+    fetch(`http://${window.location.hostname}:3001/api/summarize-text`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ text: combinedText })
+      body: JSON.stringify({ text: combinedText, filename: uploadedFileName })
     })
-    .then(res => {
-      if (!res.ok) throw new Error('Summarization endpoint returned error status');
-      return res.json();
-    })
-    .then(resData => {
-      if (resData.success && resData.data) {
-        const aiData = resData.data;
-        setDocData({
-          title: aiData.title || 'AI REGENERATED DRAFT',
-          fileNo: aiData.fileNo || docData?.fileNo || `DOC-${Math.floor(1000 + Math.random() * 9000)}`,
-          date: aiData.date || docData?.date || new Date().toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' }).toUpperCase(),
-          stats: {
-            confidence: aiData.stats?.confidence || '97.5%',
-            clarity: aiData.stats?.clarity || 'High',
-            compliance: aiData.stats?.compliance || 'Pass'
-          },
-          entities: aiData.entities || []
-        });
+      .then(res => {
+        if (!res.ok) throw new Error('Summarization endpoint returned error status');
+        return res.json();
+      })
+      .then(resData => {
+        if (resData.success && resData.data) {
+          const aiData = resData.data;
+          setDocData({
+            title: aiData.title || 'AI REGENERATED DRAFT',
+            fileNo: aiData.fileNo || docData?.fileNo || `DOC-${Math.floor(1000 + Math.random() * 9000)}`,
+            date: aiData.date || docData?.date || new Date().toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' }).toUpperCase(),
+            stats: {
+              confidence: aiData.stats?.confidence || '97.5%',
+              clarity: aiData.stats?.clarity || 'High',
+              compliance: aiData.stats?.compliance || 'Pass'
+            },
+            entities: aiData.entities || []
+          });
 
-        setEditedSubject(aiData.subject || editedSubject);
-        setEditedParas(aiData.summary_paragraphs || []);
+          setEditedSubject(aiData.subject || editedSubject);
+          setEditedParas(aiData.summary_paragraphs || []);
 
+          setLogs(prev => [
+            ...prev,
+            { time: newLogTime, message: 'Draft regenerated successfully via AI.' }
+          ]);
+          showToast('AI Draft successfully regenerated!');
+        } else {
+          throw new Error('Invalid response structure');
+        }
+      })
+      .catch(err => {
+        console.error('AI Regeneration failed:', err);
         setLogs(prev => [
           ...prev,
-          { time: newLogTime, message: 'Draft regenerated successfully via AI.' }
+          { time: newLogTime, message: `AI Regeneration failed: ${err.message}` }
         ]);
-        showToast('AI Draft successfully regenerated!');
-      } else {
-        throw new Error('Invalid response structure');
-      }
-    })
-    .catch(err => {
-      console.error('AI Regeneration failed:', err);
-      setLogs(prev => [
-        ...prev,
-        { time: newLogTime, message: `AI Regeneration failed: ${err.message}` }
-      ]);
-      showToast('AI Regeneration failed.');
-    })
-    .finally(() => {
-      setIsRegenerating(false);
-    });
+        showToast('AI Regeneration failed.');
+      })
+      .finally(() => {
+        setIsRegenerating(false);
+      });
   };
 
   const handleSubmit = () => {
@@ -844,6 +862,34 @@ export default function GovOperation() {
             </div>
           ) : (
             <div className="ai-summary-scroll-container">
+              {/* Language Selector Buttons */}
+              <div className="ops-summary-lang-selector" style={{ display: 'flex', gap: '10px', marginBottom: '16px', justifyContent: 'center' }}>
+                {['English', 'Hindi', 'Marathi'].map((lang) => {
+                  const isSelected = summaryLang === lang;
+                  return (
+                    <button
+                      key={lang}
+                      onClick={() => handleLangChange(lang)}
+                      style={{
+                        padding: '8px 20px',
+                        borderRadius: '20px',
+                        border: isSelected ? '2px solid #0f3263' : '1px solid #cbd5e1',
+                        backgroundColor: isSelected ? '#0f3263' : '#ffffff',
+                        color: isSelected ? '#ffffff' : '#5a6a7a',
+                        fontWeight: '800',
+                        fontSize: '12px',
+                        cursor: 'pointer',
+                        transition: 'all 0.2s ease',
+                        boxShadow: '0 2px 4px rgba(0, 0, 0, 0.05)',
+                        outline: 'none'
+                      }}
+                    >
+                      {lang === 'Hindi' ? 'हिंदी (Hindi)' : lang === 'Marathi' ? 'मराठी (Marathi)' : 'English'}
+                    </button>
+                  );
+                })}
+              </div>
+
               {/* Government Adjudication Summary Paper */}
               <div className="ai-summary-paper">
                 <div className="doc-inner-header">
@@ -851,18 +897,11 @@ export default function GovOperation() {
                   <h4>NATIONAL LEGAL SERVICES AUTHORITY</h4>
                   <span className="doc-dept-sub">GOVERNMENT OF INDIA</span>
                 </div>
-                
-                <h2 className="ai-summary-title">{docData ? docData.title : 'AI DOCUMENT SUMMARY'}</h2>
-                
-                <div className="ai-summary-meta">
-                  <span><strong>FILE NO:</strong> {docData ? docData.fileNo : ''}</span>
-                  <span><strong>DATE:</strong> {docData ? docData.date : ''}</span>
-                </div>
-                
+
                 <hr className="ai-summary-divider" />
-                
+
                 <div className="ai-summary-subject">
-                  <strong>Subject:</strong>{' '}
+                  <strong>Summary:</strong>{' '}
                   {isEditing ? (
                     <input
                       type="text"
@@ -906,11 +945,11 @@ export default function GovOperation() {
               </div>
             </div>
           )}
-          
+
           {/* AI Action Control Footer - FIXED AT BOTTOM */}
           <div className="ai-action-buttons">
-            <button 
-              className="btn-regenerate" 
+            <button
+              className="btn-regenerate"
               onClick={handleRegenerate}
               disabled={isRegenerating || !uploadedFile}
               style={{ width: '100%', marginBottom: '8px' }}
