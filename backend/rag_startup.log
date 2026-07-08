@@ -1,0 +1,29 @@
+Python path configuration:
+  PYTHONHOME = (not set)
+  PYTHONPATH = (not set)
+  program name = '/opt/anaconda3/envs/clip1/bin/python'
+  isolated = 0
+  environment = 1
+  user site = 1
+  safe_path = 0
+  import site = 1
+  is in build tree = 0
+  stdlib dir = '/opt/anaconda3/envs/clip1/lib/python3.11'
+  sys._base_executable = '/opt/anaconda3/envs/clip1/bin/python'
+  sys.base_prefix = '/opt/anaconda3/envs/clip1'
+  sys.base_exec_prefix = '/opt/anaconda3/envs/clip1'
+  sys.platlibdir = 'lib'
+  sys.executable = '/opt/anaconda3/envs/clip1/bin/python'
+  sys.prefix = '/opt/anaconda3/envs/clip1'
+  sys.exec_prefix = '/opt/anaconda3/envs/clip1'
+  sys.path = [
+    '/opt/anaconda3/envs/clip1/lib/python311.zip',
+    '/opt/anaconda3/envs/clip1/lib/python3.11',
+    '/opt/anaconda3/envs/clip1/lib/python3.11/lib-dynload',
+  ]
+Fatal Python error: init_fs_encoding: failed to get the Python codec of the filesystem encoding
+Python runtime state: core initialized
+ModuleNotFoundError: No module named 'encodings'
+
+Current thread 0x00000001f78f6080 (most recent call first):
+  <no Python frame>

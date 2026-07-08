@@ -1,0 +1,283 @@
+.top-utility-bar {
+  background-color: #eef2f5;
+  border-bottom: 1px solid #dce4eb;
+  padding: 6px 0;
+  font-size: 11px;
+  font-weight: 600;
+  color: #2d628d;
+}
+
+.utility-inner {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.utility-left {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+}
+
+.gov-india {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.india-flag-icon {
+  width: 14px;
+  height: 10px;
+  object-fit: cover;
+  border: 1px solid #ccc;
+}
+
+.skip-link {
+  color: #2d628d;
+  text-decoration: none;
+}
+
+.skip-link:hover {
+  text-decoration: underline;
+}
+
+.utility-right {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.text-resize {
+  display: flex;
+  gap: 8px;
+}
+
+.text-resize button {
+  background: transparent;
+  border: none;
+  color: #2d628d;
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+  padding: 0;
+}
+
+.text-resize button:hover {
+  text-decoration: underline;
+}
+
+.utility-divider {
+  color: #c0cdd8;
+}
+
+.language-select {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  cursor: pointer;
+}
+
+.sitemap-link {
+  color: #2d628d;
+  text-decoration: none;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.sitemap-link:hover {
+  text-decoration: underline;
+}
+
+
+.brandbar {
+  background: #ffffff;
+  padding: 14px 0;
+}
+
+.brandbar-inner {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 20px;
+  flex-wrap: wrap;
+}
+
+.brand-logo {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.logo-emblem {
+  width: 55px;
+  height: 65px;
+  object-fit: contain;
+}
+
+.brand-title {
+  font-size: 17px;
+  font-weight: 800;
+  color: var(--navy);
+  letter-spacing: 0.5px;
+  line-height: 1.2;
+}
+
+.nalsa-logo {
+  width: 65px;
+  height: 65px;
+  object-fit: contain;
+  margin-left: 12px;
+}
+
+
+.brand-subtitle {
+  font-size: 11px;
+  color: var(--text-muted);
+  margin-top: 2px;
+}
+
+.brand-actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.search-box {
+  display: flex;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  overflow: hidden;
+}
+
+.search-box input {
+  background: #f0f4f8;
+  border: none;
+  color: var(--navy);
+  padding: 7px 12px;
+  font-size: 13px;
+  width: 220px;
+  outline: none;
+}
+
+.search-box input::placeholder {
+  color: #7a9ab8;
+}
+
+.search-box button {
+  background: whitesmoke;
+  border: none;
+  padding: 0 12px;
+  cursor: pointer;
+  font-size: 14px;
+}
+
+.navbar {
+  background: #05327d;
+  border-bottom: 4px solid var(--saffron);
+}
+
+.navbar-inner {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.nav-links {
+  display: flex;
+  align-items: center;
+  flex-grow: 1;
+}
+
+.nav-link {
+  display: block;
+  padding: 12px 14px;
+  color: #fff;
+  font-size: 13px;
+  font-weight: 800;
+  transition: background 0.2s;
+  white-space: nowrap;
+  border-right: 1px solid rgba(255, 255, 255, 0.2);
+  position: relative;
+}
+
+.nav-link.active {
+  background: rgba(0, 0, 0, 0.2);
+}
+
+.nav-link.active::after {
+  content: '';
+  position: absolute;
+  bottom: -4px;
+  left: 0;
+  width: 100%;
+  height: 4px;
+  background: var(--saffron);
+}
+
+.nav-link:last-child {
+  border-right: none;
+}
+
+.nav-link:hover {
+  background: rgba(0, 0, 0, 0.15);
+}
+
+.hamburger {
+  display: none;
+  background: none;
+  border: none;
+  color: #fff;
+  font-size: 22px;
+  cursor: pointer;
+  padding: 8px;
+}
+
+.nav-login-btn {
+  margin-left: auto;
+  background: var(--navy);
+  color: #fff;
+  padding: 8px 16px;
+  border-radius: 4px;
+  font-size: 12px;
+  font-weight: 700;
+  white-space: nowrap;
+  transition: background 0.2s;
+}
+
+.nav-login-btn:hover {
+  background: var(--navy-light);
+}
+
+#legal-aid-btn {
+  background-color: #05327d;
+  /* Exact deep blue you requested */
+  color: #ffffff;
+}
+
+#legal-aid-btn:hover {
+  background-color: #04255c;
+  /* A slightly darker blue when you hover over it */
+}
+
+
+@media (max-width: 768px) {
+  .hamburger {
+    display: block;
+  }
+
+  .nav-links {
+    display: none;
+    flex-direction: column;
+    width: 100%;
+  }
+
+  .nav-links.open {
+    display: flex;
+  }
+
+  .navbar-inner {
+    flex-wrap: wrap;
+  }
+}

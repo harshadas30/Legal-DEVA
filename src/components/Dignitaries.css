@@ -1,0 +1,229 @@
+.dignitaries-section {
+  padding: 15px 0 20px;
+  background: #fafbfc;
+  border-top: none;
+  position: relative;
+}
+
+.section-header-center {
+  text-align: center;
+  margin-bottom: 35px;
+}
+
+.section-header-center .section-badge {
+  display: inline-block;
+  background: rgba(15, 50, 99, 0.08);
+  color: #0f3263;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 1.5px;
+  padding: 4px 12px;
+  border-radius: 20px;
+  margin-bottom: 8px;
+  text-transform: uppercase;
+}
+
+.section-header-center .section-title {
+  font-size: 26px;
+  font-weight: 850;
+  color: #0f3263;
+  margin: 0;
+}
+
+.section-header-center .title-divider {
+  width: 50px;
+  height: 3px;
+  background: #f39c12;
+  margin: 12px auto 0;
+  border-radius: 2px;
+}
+
+.dignitaries-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 28px;
+}
+
+.dignitary-card {
+  border-radius: 16px;
+  overflow: hidden;
+  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  transition: all 0.4s cubic-bezier(0.165, 0.84, 0.44, 1);
+  position: relative;
+}
+
+.pm-card-bg {
+  background: linear-gradient(135deg, #071f43 0%, #103261 100%);
+}
+
+.cm-card-bg {
+  background: linear-gradient(135deg, #061c3d 0%, #0d2c54 100%);
+}
+
+.dignitary-card:hover {
+  transform: translateY(-6px);
+  box-shadow: 0 16px 36px rgba(10, 37, 64, 0.22);
+}
+
+.dignitary-card-inner {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  padding: 24px 28px 0;
+  height: 100%;
+}
+
+.dignitary-info {
+  flex: 1.25;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding-bottom: 40px;
+  align-self: center;
+}
+
+.dignitary-role-badge {
+  font-size: 9.5px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  color: #f39c12;
+}
+
+.dignitary-name {
+  font-size: 21px;
+  font-weight: 800;
+  color: #fff;
+  margin: 2px 0 6px;
+}
+
+.dignitary-quote {
+  font-size: 13px;
+  color: #e2edfb;
+  line-height: 1.6;
+  font-style: italic;
+  font-weight: 400;
+  margin: 0 0 14px;
+}
+
+.dignitary-action {
+  margin-top: auto;
+}
+
+.dignitary-link {
+  font-size: 10.5px;
+  font-weight: 800;
+  color: #fff;
+  text-decoration: none;
+  border-bottom: 2px solid #f39c12;
+  padding-bottom: 2px;
+  transition: all 0.2s ease;
+  letter-spacing: 0.5px;
+  display: inline-block;
+}
+
+.dignitary-link:hover {
+  border-color: #fff;
+  color: #f39c12;
+}
+
+.dignitary-image-container {
+  flex: 0.85;
+  display: flex;
+  justify-content: flex-end;
+  align-items: flex-end;
+  height: 310px;
+  overflow: visible;
+  position: relative;
+}
+
+.dignitary-img {
+  height: 300px;
+  width: auto;
+  object-fit: contain;
+  filter: drop-shadow(0 8px 16px rgba(0, 0, 0, 0.4));
+  transition: all 0.4s cubic-bezier(0.165, 0.84, 0.44, 1);
+  margin-bottom: 0;
+
+  /* Prevent pixelation on scale */
+  image-rendering: -webkit-optimize-contrast;
+  transform-origin: bottom center;
+  transform: translate3d(0, 0, 0);
+  backface-visibility: hidden;
+}
+
+.pm-img-adjust {
+  transform: scale(1.20) translate3d(0, 0, 0);
+  margin-bottom: -55px;
+}
+
+.cm-img-adjust {
+  transform: scale(1.05) translate3d(0, 0, 0);
+  margin-bottom: -22px;
+}
+
+.dignitary-card:hover .pm-img-adjust {
+  transform: scale(1.3) translate3d(0, -4px, 0);
+}
+
+.dignitary-card:hover .cm-img-adjust {
+  transform: scale(1.07) translate3d(0, -4px, 0);
+}
+
+@media (max-width: 900px) {
+  .dignitaries-grid {
+    grid-template-columns: 1fr;
+    gap: 20px;
+  }
+
+  .dignitary-card-inner {
+    padding: 20px 20px 0;
+  }
+
+  .dignitary-image-container {
+    height: 210px;
+  }
+
+  .dignitary-img {
+    height: 210px;
+  }
+
+  .pm-img-adjust,
+  .cm-img-adjust {
+    height: 210px;
+    transform: scale(1) translate3d(0, 0, 0);
+    margin-bottom: 0;
+  }
+}
+
+@media (max-width: 600px) {
+  .dignitary-card-inner {
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    padding: 20px 20px 20px;
+  }
+
+  .dignitary-info {
+    padding-bottom: 0;
+    margin-bottom: 16px;
+  }
+
+  .dignitary-image-container {
+    width: 100%;
+    justify-content: center;
+    height: 160px;
+  }
+
+  .dignitary-img {
+    height: 160px;
+  }
+
+  .pm-img-adjust,
+  .cm-img-adjust {
+    height: 160px;
+    transform: scale(1) translate3d(0, 0, 0);
+    margin-bottom: 0;
+  }
+}

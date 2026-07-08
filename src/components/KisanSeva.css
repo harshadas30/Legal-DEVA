@@ -1,0 +1,674 @@
+/* Kisan Seva Content Area Layout & Styles */
+
+.ks-main-content {
+  display: flex;
+  flex-direction: column;
+  gap: 40px;
+  background-image: radial-gradient(circle at 2px 2px, rgba(11, 61, 145, 0.03) 1px, transparent 0);
+  background-size: 24px 24px;
+  padding: 32px 48px;
+}
+
+/* 1. Hero Section */
+.ks-hero-section {
+  background: #0b3d91; /* primary-container */
+  border-radius: 32px;
+  overflow: hidden;
+  box-shadow: 0 16px 32px -8px rgba(0,40,105,0.25);
+  height: 450px;
+}
+
+.ks-hero-grid {
+  display: grid;
+  grid-template-columns: 1.2fr 0.8fr;
+  align-items: stretch;
+  height: 100%;
+}
+
+.ks-hero-left {
+  padding: 48px;
+  color: #fff;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: flex-start;
+  z-index: 10;
+}
+
+.ks-hero-badge {
+  background: #fe9832; /* secondary-container */
+  color: #683700;       /* on-secondary-container */
+  font-size: 11px;
+  font-weight: 800;
+  padding: 6px 14px;
+  border-radius: 20px;
+  margin-bottom: 24px;
+  letter-spacing: 0.05em;
+  display: inline-block;
+}
+
+.ks-hero-title {
+  font-size: 38px;
+  font-weight: 900;
+  line-height: 1.2;
+  margin-bottom: 16px;
+}
+
+.ks-hero-desc {
+  font-size: 16px;
+  line-height: 1.6;
+  opacity: 0.9;
+  margin-bottom: 32px;
+  max-width: 500px;
+}
+
+.ks-hero-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+}
+
+.ks-btn-white {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: #fff;
+  color: #0b3d91;
+  border: none;
+  font-weight: 700;
+  font-size: 14px;
+  padding: 12px 24px;
+  border-radius: 12px;
+  cursor: pointer;
+  box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+  transition: transform 0.2s;
+}
+
+.ks-btn-white:hover {
+  transform: scale(1.03);
+}
+
+.ks-btn-transparent {
+  background: #002869;
+  border: 1px solid #b1c5ff;
+  color: #fff;
+  font-weight: 700;
+  font-size: 14px;
+  padding: 12px 24px;
+  border-radius: 12px;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.ks-btn-transparent:hover {
+  background: #b1c5ff;
+  color: #002869;
+}
+
+.ks-hero-right {
+  position: relative;
+  overflow: hidden;
+}
+
+.ks-hero-image {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+  display: block;
+}
+
+.ks-hero-right::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: linear-gradient(to right, #0b3d91 0%, transparent 60%);
+  pointer-events: none;
+}
+
+/* 2. Video Card (Kisan Legal Education) */
+.ks-video-card {
+  display: grid;
+  grid-template-columns: 1.2fr 0.8fr;
+  align-items: center;
+  background: #fff;
+  padding: 24px;
+  border-radius: 24px;
+  border: 1px solid #c4c6d3; /* outline-variant */
+  gap: 32px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+}
+
+.ks-video-media-wrapper {
+  position: relative;
+  border-radius: 16px;
+  overflow: hidden;
+  aspect-ratio: 16 / 9;
+  cursor: pointer;
+}
+
+.ks-video-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.5s ease;
+}
+
+.ks-video-media-wrapper:hover .ks-video-img {
+  transform: scale(1.04);
+}
+
+.ks-video-play-overlay {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(0, 40, 105, 0.15);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.ks-play-icon-box {
+  width: 72px;
+  height: 72px;
+  background: rgba(255, 255, 255, 0.95);
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 8px 16px rgba(0, 0, 0, 0.15);
+  transition: transform 0.2s;
+  padding-left: 4px;
+}
+
+.ks-video-media-wrapper:hover .ks-play-icon-box {
+  transform: scale(1.1);
+}
+
+.ks-video-info {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.ks-video-badge {
+  background: #a3f69c; /* tertiary-fixed */
+  color: #005312;       /* on-tertiary-fixed-variant */
+  font-size: 11px;
+  font-weight: 800;
+  padding: 6px 12px;
+  border-radius: 20px;
+}
+
+.ks-video-title {
+  font-size: 22px;
+  font-weight: 800;
+  color: #002869; /* primary */
+}
+
+.ks-video-desc {
+  font-size: 14px;
+  color: #434652; /* on-surface-variant */
+  line-height: 1.5;
+}
+
+.ks-video-actions {
+  display: flex;
+  gap: 16px;
+  align-items: center;
+}
+
+.ks-btn-watch {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: #002869;
+  color: #fff;
+  border: none;
+  font-weight: 700;
+  font-size: 13px;
+  padding: 10px 20px;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: opacity 0.2s;
+}
+
+.ks-btn-watch:hover {
+  opacity: 0.9;
+}
+
+.ks-btn-transcript {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  background: transparent;
+  border: none;
+  color: #002869;
+  font-weight: 700;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.ks-btn-transcript:hover {
+  text-decoration: underline;
+}
+
+/* 3. Bento Grid Modules */
+.ks-modules-header-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  margin-bottom: 24px;
+}
+
+.ks-link-view-all {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  background: transparent;
+  border: none;
+  color: #002869;
+  font-weight: 700;
+  font-size: 14px;
+  cursor: pointer;
+}
+
+.ks-link-view-all:hover {
+  text-decoration: underline;
+}
+
+.ks-bento-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 24px;
+}
+
+.ks-bento-card {
+  background: #fff;
+  border-radius: 24px;
+  border: 1px solid #c4c6d3;
+  padding: 28px;
+  display: flex;
+  flex-direction: column;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.03);
+  position: relative;
+  overflow: hidden;
+  transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.ks-bento-card:hover {
+  transform: translateY(-4px);
+}
+
+.ks-col-2 {
+  grid-column: span 2;
+}
+
+.ks-flex-row {
+  flex-direction: row;
+  justify-content: space-between;
+  gap: 24px;
+}
+
+.ks-bento-card-left {
+  flex: 1.3;
+  display: flex;
+  flex-direction: column;
+}
+
+.ks-bento-card-right {
+  flex: 0.7;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #f2f4f6; /* surface-container-low */
+  border-radius: 16px;
+  padding: 16px;
+}
+
+.ks-card-badge-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 20px;
+}
+
+.ks-card-icon-box {
+  width: 52px;
+  height: 52px;
+  border-radius: 14px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.ks-card-icon-box.blue-bg { background: #0b3d91; }
+.ks-card-icon-box.orange-bg { background: #fe9832; }
+.ks-card-icon-box.green-bg { background: #004e10; }
+.ks-card-icon-box.navy-bg { background: #002869; }
+
+.ks-card-status-badge {
+  background: #a3f69c;
+  color: #003508;
+  font-size: 11px;
+  font-weight: 700;
+  padding: 4px 12px;
+  border-radius: 20px;
+}
+
+.ks-card-title {
+  font-size: 18px;
+  font-weight: 800;
+  color: #191c1e;
+  margin-bottom: 12px;
+}
+
+.ks-card-desc {
+  font-size: 13px;
+  color: #434652;
+  line-height: 1.5;
+  margin-bottom: 24px;
+  flex: 1;
+}
+
+.ks-card-actions-row {
+  display: flex;
+  gap: 16px;
+  margin-top: auto;
+  border-top: 1px solid rgba(196, 198, 211, 0.3);
+  padding-top: 16px;
+}
+
+.ks-btn-action-primary {
+  background: transparent;
+  border: none;
+  color: #002869;
+  font-weight: 700;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.ks-btn-action-secondary {
+  background: transparent;
+  border: none;
+  color: #434652;
+  font-weight: 600;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.ks-card-footer-action {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: auto;
+  border-top: 1px solid rgba(196, 198, 211, 0.3);
+  padding-top: 16px;
+  cursor: pointer;
+}
+
+.ks-footer-action-text {
+  font-size: 14px;
+}
+
+.ks-footer-action-text.text-green {
+  color: #004e10;
+}
+
+.ks-footer-action-icon {
+  font-size: 16px;
+  color: #434652;
+}
+
+/* CDR card specific */
+.ks-card-tag-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 12px;
+}
+
+.ks-card-mini-tag {
+  font-size: 11px;
+  font-weight: 800;
+  color: #002869;
+  letter-spacing: 0.05em;
+}
+
+.ks-btn-action-brand {
+  background: #002869;
+  color: #fff;
+  border: none;
+  font-weight: 700;
+  font-size: 13px;
+  padding: 10px 20px;
+  border-radius: 8px;
+  width: fit-content;
+  cursor: pointer;
+  transition: opacity 0.2s;
+}
+
+.ks-btn-action-brand:hover {
+  opacity: 0.9;
+}
+
+.ks-mediation-graphic {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 12px;
+  width: 90px;
+  height: 90px;
+  position: relative;
+  align-items: center;
+}
+
+.ks-node {
+  background: #dae2ff;
+  color: #002869;
+  border-radius: 8px;
+  width: 32px;
+  height: 32px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 14px;
+}
+
+.ks-node.center {
+  grid-column: span 2;
+  background: #002869;
+  color: #fff;
+  justify-self: center;
+}
+
+/* Handbook specific */
+.ks-handbook-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: center;
+}
+
+.ks-btn-lang {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  background: #e0e3e5; /* surface-variant */
+  color: #434652;
+  border: none;
+  font-weight: 700;
+  font-size: 12px;
+  padding: 10px 16px;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: background 0.2s;
+}
+
+.ks-btn-lang:hover {
+  background: #c4c6d3;
+}
+
+.ks-btn-lang-more {
+  background: transparent;
+  border: none;
+  color: #002869;
+  font-weight: 700;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.ks-book-graphic {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.ks-book-mock {
+  width: 80px;
+  height: 110px;
+  background: #fff;
+  border: 1px solid #c4c6d3;
+  border-radius: 8px;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  padding: 12px;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+}
+
+.ks-book-mock::before {
+  content: '';
+  width: 100%;
+  height: 4px;
+  background: #002869;
+  margin-bottom: 8px;
+}
+
+.ks-badge-check {
+  position: absolute;
+  bottom: 6px;
+  right: 6px;
+  background: #8f4e00; /* secondary */
+  color: #fff;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  font-size: 11px;
+  font-weight: 800;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* 4. Timeline Card (3-Step Verification) */
+.ks-timeline-card {
+  background: #fff;
+  border-radius: 24px;
+  border: 1px solid #c4c6d3;
+  padding: 32px;
+  text-align: center;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.03);
+}
+
+.ks-timeline-title {
+  font-size: 20px;
+  font-weight: 800;
+  color: #191c1e;
+  margin-bottom: 32px;
+}
+
+.ks-timeline-steps-container {
+  position: relative;
+  max-width: 800px;
+  margin: 0 auto;
+}
+
+.ks-timeline-line {
+  position: absolute;
+  top: 36px;
+  left: 10%;
+  right: 10%;
+  height: 2px;
+  background: #dae2ff; /* primary-fixed */
+  z-index: 1;
+}
+
+.ks-timeline-steps {
+  display: flex;
+  justify-content: space-between;
+  position: relative;
+  z-index: 2;
+}
+
+.ks-timeline-step-item {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 0 12px;
+}
+
+.ks-step-number-circle {
+  width: 72px;
+  height: 72px;
+  background: #002869;
+  color: #fff;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 800;
+  font-size: 20px;
+  margin-bottom: 16px;
+  box-shadow: 0 6px 12px rgba(0, 40, 105, 0.15);
+  border: 8px solid #fff;
+}
+
+.ks-step-header {
+  font-size: 16px;
+  font-weight: 800;
+  color: #191c1e;
+  margin-bottom: 8px;
+}
+
+.ks-step-text {
+  font-size: 13px;
+  color: #434652;
+  line-height: 1.4;
+  max-width: 200px;
+}
+
+/* Responsiveness */
+@media (max-width: 1200px) {
+  .ks-bento-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (max-width: 900px) {
+  .ks-hero-grid {
+    grid-template-columns: 1fr;
+  }
+  .ks-hero-right {
+    display: none;
+  }
+  .ks-video-card {
+    grid-template-columns: 1fr;
+  }
+  .ks-flex-row {
+    flex-direction: column;
+  }
+  .ks-timeline-line {
+    display: none;
+  }
+  .ks-timeline-steps {
+    flex-direction: column;
+    gap: 32px;
+  }
+}

@@ -1,0 +1,836 @@
+/* ── OVERLAY ── */
+.mitra-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.55);
+  backdrop-filter: blur(4px);
+  z-index: 9999;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  animation: overlayIn 0.25s ease;
+}
+
+@keyframes overlayIn {
+  from {
+    opacity: 0;
+  }
+
+  to {
+    opacity: 1;
+  }
+}
+
+/* ── MODAL ── */
+.mitra-modal {
+  display: flex;
+  width: 92vw;
+  max-width: 1100px;
+  height: 88vh;
+  max-height: 780px;
+  background: #fff;
+  border-radius: 12px;
+  overflow: hidden;
+  box-shadow: 0 32px 80px rgba(0, 0, 0, 0.4);
+  animation: modalIn 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+@keyframes modalIn {
+  from {
+    transform: scale(0.92) translateY(24px);
+    opacity: 0;
+  }
+
+  to {
+    transform: scale(1) translateY(0);
+    opacity: 1;
+  }
+}
+
+/* ══════════════════════════════
+   SIDEBAR
+══════════════════════════════ */
+.mitra-sidebar {
+  width: 210px;
+  flex-shrink: 0;
+  background: linear-gradient(180deg, #0b2245 0%, #0f3263 100%);
+  border-right: 1px solid #081d3a;
+  display: flex;
+  flex-direction: column;
+  padding: 0 0 16px;
+  overflow-y: auto;
+}
+
+.mitra-sidebar-logo {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 18px 16px 14px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+  margin-bottom: 12px;
+}
+
+.mitra-logo-icon {
+  font-size: 22px;
+  line-height: 1;
+}
+
+.mitra-logo-name {
+  font-size: 13px;
+  font-weight: 800;
+  color: #ffffff;
+}
+
+.mitra-logo-sub {
+  font-size: 8px;
+  color: #aac4e0;
+  font-weight: 600;
+  letter-spacing: 0.5px;
+}
+
+.mitra-sidebar-section {
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: 1px;
+  color: #aac4e0;
+  padding: 0 16px 8px;
+  text-transform: uppercase;
+}
+
+.mitra-recent-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 10px 16px;
+  background: none;
+  border: none;
+  cursor: pointer;
+  text-align: left;
+  border-radius: 0;
+  transition: background 0.15s;
+  width: 100%;
+}
+
+.mitra-recent-item:hover,
+.mitra-recent-item.active {
+  background: rgba(255, 255, 255, 0.1);
+}
+
+.mitra-recent-icon {
+  font-size: 16px;
+  margin-top: 1px;
+}
+
+.mitra-recent-title {
+  font-size: 12px;
+  font-weight: 600;
+  color: #ffffff;
+  line-height: 1.3;
+}
+
+.mitra-recent-time {
+  font-size: 10px;
+  color: #aac4e0;
+  margin-top: 2px;
+}
+
+.mitra-legal-aid-box {
+  margin: 16px 12px 0;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  border-radius: 10px;
+  padding: 16px;
+  color: #fff;
+}
+
+.mitra-legal-aid-title {
+  font-size: 14px;
+  font-weight: 800;
+  margin-bottom: 6px;
+  color: #ffffff;
+}
+
+.mitra-legal-aid-desc {
+  font-size: 11px;
+  color: #aac4e0;
+  line-height: 1.5;
+  margin-bottom: 12px;
+}
+
+.mitra-find-lawyer-btn {
+  width: 100%;
+  background: #ffffff;
+  color: #0f3263;
+  border: none;
+  border-radius: 6px;
+  padding: 8px 0;
+  font-size: 12px;
+  font-weight: 800;
+  cursor: pointer;
+  transition: background 0.15s;
+}
+
+.mitra-find-lawyer-btn:hover {
+  background: #f0f4ff;
+}
+
+/* ══════════════════════════════
+   MAIN AREA
+══════════════════════════════ */
+.mitra-main {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+/* Header */
+.mitra-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 20px;
+  background: #fff;
+  border-bottom: 1px solid #e2e8f0;
+  flex-shrink: 0;
+}
+
+.mitra-header-left {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.mitra-avatar {
+  width: 38px;
+  height: 38px;
+  background: linear-gradient(135deg, #0f3263, #1a4a8a);
+  color: #fff;
+  font-weight: 800;
+  font-size: 16px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.mitra-header-title {
+  font-size: 14px;
+  font-weight: 700;
+  color: #0f3263;
+}
+
+.mitra-header-sub {
+  font-size: 11px;
+  color: #8899aa;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.mitra-online-dot {
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  background: #22c55e;
+  border-radius: 50%;
+}
+
+.mitra-header-actions {
+  display: flex;
+  gap: 8px;
+}
+
+.mitra-icon-btn {
+  background: none;
+  border: none;
+  cursor: pointer;
+  font-size: 16px;
+  padding: 4px 6px;
+  border-radius: 6px;
+  transition: background 0.15s;
+}
+
+.mitra-icon-btn:hover {
+  background: #f0f4f8;
+}
+
+.mitra-close-btn:hover {
+  background: #fee2e2;
+  color: #dc2626;
+}
+
+/* Nav tabs */
+.mitra-nav {
+  display: flex;
+  background: #fff;
+  border-bottom: 2px solid #e2e8f0;
+  padding: 0 20px;
+  flex-shrink: 0;
+}
+
+.mitra-nav-tab {
+  background: none;
+  border: none;
+  border-bottom: 3px solid transparent;
+  margin-bottom: -2px;
+  padding: 10px 14px;
+  font-size: 12px;
+  font-weight: 700;
+  color: #8899aa;
+  cursor: pointer;
+  letter-spacing: 0.5px;
+  transition: all 0.15s;
+}
+
+.mitra-nav-tab:hover {
+  color: #0f3263;
+}
+
+.mitra-nav-tab.active {
+  color: #0f3263;
+  border-bottom-color: #f47920;
+}
+
+/* Messages */
+.mitra-messages {
+  flex: 1;
+  overflow-y: auto;
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  background: #f9fafc;
+}
+
+.mitra-messages::-webkit-scrollbar {
+  width: 5px;
+}
+
+.mitra-messages::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.mitra-messages::-webkit-scrollbar-thumb {
+  background: #cbd5e1;
+  border-radius: 3px;
+}
+
+.mitra-msg-row {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  animation: msgIn 0.25s ease;
+}
+
+@keyframes msgIn {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.mitra-msg-row.user {
+  flex-direction: row-reverse;
+}
+
+.mitra-msg-avatar {
+  width: 32px;
+  height: 32px;
+  background: linear-gradient(135deg, #0f3263, #1a4a8a);
+  color: #fff;
+  font-weight: 800;
+  font-size: 13px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+
+.user-avatar {
+  background: linear-gradient(135deg, #f47920, #d4630a);
+}
+
+.mitra-msg-bubble {
+  max-width: 78%;
+  background: #fff;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px 12px 12px 2px;
+  padding: 14px 16px;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.06);
+  font-size: 13px;
+  line-height: 1.65;
+  color: #1a2a3a;
+}
+
+.mitra-msg-row.user .mitra-msg-bubble {
+  background: linear-gradient(135deg, #0f3263, #1a4a8a);
+  color: #fff;
+  border-color: transparent;
+  border-radius: 12px 12px 2px 12px;
+}
+
+.mitra-msg-text {
+  margin-bottom: 4px;
+}
+
+/* ReactMarkdown rendering styles */
+.mitra-msg-text p {
+  margin: 0 0 10px 0;
+}
+
+.mitra-msg-text p:last-child {
+  margin-bottom: 0;
+}
+
+.mitra-msg-text strong {
+  font-weight: 700;
+  color: #0f3263;
+}
+
+.mitra-msg-row.user .mitra-msg-text strong {
+  color: #fff;
+}
+
+.mitra-msg-text ul,
+.mitra-msg-text ol {
+  margin: 8px 0 10px 0;
+  padding-left: 20px;
+}
+
+.mitra-msg-text li {
+  margin-bottom: 4px;
+}
+
+.mitra-msg-text h1,
+.mitra-msg-text h2,
+.mitra-msg-text h3 {
+  margin: 12px 0 8px 0;
+  color: #0f3263;
+  font-weight: 800;
+}
+
+.mitra-msg-row.user .mitra-msg-text h1,
+.mitra-msg-row.user .mitra-msg-text h2,
+.mitra-msg-row.user .mitra-msg-text h3 {
+  color: #fff;
+}
+
+/* Provisions box */
+.mitra-provisions-box {
+  background: #f0f6ff;
+  border: 1px solid #c7daf5;
+  border-radius: 8px;
+  padding: 12px 14px;
+  margin-top: 12px;
+}
+
+.mitra-provisions-title {
+  font-size: 12px;
+  font-weight: 700;
+  color: #0f3263;
+  margin-bottom: 8px;
+}
+
+.mitra-provisions-list {
+  list-style: disc;
+  padding-left: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.mitra-provisions-list li {
+  font-size: 12px;
+  color: #2a3a4a;
+  line-height: 1.55;
+}
+
+/* Steps */
+.mitra-steps-title {
+  font-size: 13px;
+  font-weight: 700;
+  color: #0f3263;
+  margin-top: 14px;
+  margin-bottom: 10px;
+  border-top: 1px solid #e8eef5;
+  padding-top: 12px;
+}
+
+.mitra-steps-list {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.mitra-steps-list li {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  font-size: 12px;
+  color: #2a3a4a;
+  line-height: 1.55;
+}
+
+.mitra-step-num {
+  width: 22px;
+  height: 22px;
+  background: #0f3263;
+  color: #fff;
+  border-radius: 50%;
+  font-size: 11px;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  margin-top: 1px;
+}
+
+/* Message footer */
+.mitra-msg-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 12px;
+  padding-top: 10px;
+  border-top: 1px solid #e8eef5;
+}
+
+.mitra-source {
+  font-size: 10px;
+  color: #8899aa;
+}
+
+.mitra-msg-actions {
+  display: flex;
+  gap: 4px;
+}
+
+.mitra-msg-actions button {
+  background: none;
+  border: none;
+  cursor: pointer;
+  font-size: 14px;
+  padding: 2px 4px;
+  border-radius: 4px;
+  opacity: 0.6;
+  transition: opacity 0.15s;
+}
+
+.mitra-msg-actions button:hover {
+  opacity: 1;
+}
+
+.mitra-msg-time {
+  font-size: 10px;
+  color: #b0bec5;
+  margin-top: 6px;
+  text-align: right;
+}
+
+.mitra-msg-row.user .mitra-msg-time {
+  color: rgba(255, 255, 255, 0.6);
+}
+
+/* Typing indicator */
+.mitra-typing {
+  display: flex;
+  gap: 5px;
+  align-items: center;
+  padding: 14px 18px;
+}
+
+.mitra-typing span {
+  width: 7px;
+  height: 7px;
+  background: #0f3263;
+  border-radius: 50%;
+  display: inline-block;
+  animation: bounce 1.2s infinite;
+}
+
+.mitra-typing span:nth-child(2) {
+  animation-delay: 0.2s;
+}
+
+.mitra-typing span:nth-child(3) {
+  animation-delay: 0.4s;
+}
+
+@keyframes bounce {
+
+  0%,
+  80%,
+  100% {
+    transform: translateY(0);
+    opacity: 0.4;
+  }
+
+  40% {
+    transform: translateY(-6px);
+    opacity: 1;
+  }
+}
+
+/* ── SUGGESTIONS ── */
+.mitra-suggestions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 20px;
+  background: #fff;
+  border-top: 1px solid #e2e8f0;
+  flex-wrap: wrap;
+  flex-shrink: 0;
+}
+
+.mitra-try-asking {
+  font-size: 11px;
+  color: #8899aa;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.mitra-suggestion-chip {
+  background: none;
+  border: 1px solid #d1dde8;
+  border-radius: 20px;
+  padding: 5px 12px;
+  font-size: 11px;
+  color: #0f3263;
+  cursor: pointer;
+  transition: all 0.15s;
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.mitra-suggestion-chip:hover {
+  background: #0f3263;
+  color: #fff;
+  border-color: #0f3263;
+}
+
+/* ── INPUT BAR ── */
+.mitra-input-bar {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 16px 20px;
+  background: #ffffff;
+  border-top: 1px solid #e2e8f0;
+  flex-shrink: 0;
+}
+
+.mitra-attach-btn,
+.mitra-mic-btn {
+  background: #f8fafc;
+  border: 1.5px solid #cbd5e1;
+  border-radius: 50%;
+  width: 44px;
+  height: 44px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  color: #475569;
+  transition: all 0.2s ease;
+  flex-shrink: 0;
+  padding: 0;
+}
+
+.mitra-attach-btn:hover,
+.mitra-mic-btn:hover {
+  background: #f1f5f9;
+  border-color: #94a3b8;
+  color: #0f3263;
+  transform: scale(1.04);
+}
+
+.mitra-input {
+  flex: 1;
+  border: 1.5px solid #cbd5e1;
+  border-radius: 10px;
+  padding: 12px 16px;
+  font-size: 15px;
+  font-weight: 500;
+  font-family: inherit;
+  color: #0f172a;
+  outline: none;
+  transition: all 0.2s ease;
+  background: #f8fafc;
+  height: 44px;
+  box-sizing: border-box;
+}
+
+.mitra-input:focus {
+  border-color: #0f3263;
+  background: #ffffff;
+  box-shadow: 0 0 0 3px rgba(15, 50, 99, 0.1);
+}
+
+.mitra-input::placeholder {
+  color: #94a3b8;
+}
+
+.mitra-send-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  background: linear-gradient(135deg, #0f3263, #1a4a8a);
+  color: #ffffff;
+  border: none;
+  border-radius: 10px;
+  padding: 0 24px;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  white-space: nowrap;
+  flex-shrink: 0;
+  letter-spacing: 0.3px;
+  height: 44px;
+  box-sizing: border-box;
+  box-shadow: 0 2px 6px rgba(15, 50, 99, 0.25);
+}
+
+.mitra-send-btn:hover:not(:disabled) {
+  background: linear-gradient(135deg, #0a2240, #0f3263);
+  transform: translateY(-1px);
+  box-shadow: 0 4px 12px rgba(15, 50, 99, 0.35);
+}
+
+.mitra-send-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+  transform: none !important;
+  box-shadow: none;
+}
+
+/* ── DISCLAIMER ── */
+.mitra-disclaimer {
+  font-size: 10px;
+  text-align: center;
+  color: #8899aa;
+  padding: 6px 20px;
+  background: #fff;
+  flex-shrink: 0;
+}
+
+.mitra-disclaimer strong,
+.mitra-disclaimer a {
+  color: #f47920;
+}
+
+/* ── FOOTER ── */
+.mitra-footer {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  font-size: 10px;
+  color: #8899aa;
+  padding: 8px 20px;
+  background: #f5f7fb;
+  border-top: 1px solid #e2e8f0;
+  flex-shrink: 0;
+}
+
+.mitra-footer span {
+  cursor: pointer;
+  transition: color 0.15s;
+}
+
+.mitra-footer span:hover {
+  color: #0f3263;
+}
+
+/* ── RESPONSIVE ── */
+@media (max-width: 700px) {
+  .mitra-modal {
+    width: 100vw;
+    height: 100vh;
+    max-height: 100vh;
+    border-radius: 0;
+  }
+
+  .mitra-sidebar {
+    display: none;
+  }
+
+  .mitra-send-btn {
+    padding: 10px 12px;
+    font-size: 12px;
+  }
+}
+
+/* ── SPEECH RECOGNITION & LANG TAG STYLES ── */
+.mitra-header-lang-tag {
+  font-size: 10px;
+  font-weight: 800;
+  color: #f47920;
+  background: rgba(244, 121, 32, 0.08);
+  border: 1px solid rgba(244, 121, 32, 0.3);
+  padding: 1px 5px;
+  border-radius: 4px;
+  margin-left: 4px;
+  vertical-align: middle;
+  letter-spacing: 0.5px;
+}
+
+.mitra-mic-btn {
+  position: relative;
+  transition: all 0.2s ease;
+}
+
+.mitra-mic-btn.listening {
+  color: #ef4444 !important;
+  background-color: #fee2e2 !important;
+  border: 1.5px solid #fca5a5 !important;
+  animation: pulse-red 1.5s infinite;
+}
+
+.mitra-lang-toggle-btn {
+  background: #f8fafc;
+  border: 1px solid #cbd5e1;
+  color: #0f3263;
+  padding: 6px 10px;
+  border-radius: 8px;
+  font-size: 11px;
+  font-weight: 700;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  transition: all 0.2s ease;
+  flex-shrink: 0;
+  height: 36px;
+  box-sizing: border-box;
+}
+
+.mitra-lang-toggle-btn:hover {
+  background: #f1f5f9;
+  border-color: #94a3b8;
+  color: #0f3263;
+}
+
+@keyframes pulse-red {
+  0% {
+    box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.4);
+  }
+  70% {
+    box-shadow: 0 0 0 8px rgba(239, 68, 68, 0);
+  }
+  100% {
+    box-shadow: 0 0 0 0 rgba(239, 68, 68, 0);
+  }
+}
