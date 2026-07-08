@@ -19,6 +19,7 @@ import {
   HelpCircle,
   AlertCircle,
   ChevronRight,
+  ChevronLeft,
   XCircle,
   Loader2,
   Building2,
@@ -80,7 +81,17 @@ function statusColor(status) {
 }
 
 export default function TrackCase() {
-  useEffect(() => { window.scrollTo(0, 0); }, []);
+  const [isCollapsed, setIsCollapsed] = useState(() => {
+    return localStorage.getItem('sidebar-collapsed') === 'true';
+  });
+
+  useEffect(() => {
+    localStorage.setItem('sidebar-collapsed', isCollapsed);
+  }, [isCollapsed]);
+
+  useEffect(() => {
+    window.scrollTo(0, 0);
+  }, []);
 
   const [activeSearchTab, setActiveSearchTab] = useState('cnr');
   const [cnrNumber, setCnrNumber]             = useState('');
@@ -210,30 +221,39 @@ export default function TrackCase() {
     <div className="tc-container">
       <div className="tc-layout-wrapper">
         {/* ── Left Sidebar ── */}
-        <aside className="tc-sidebar">
+        <aside className={`tc-sidebar ${isCollapsed ? 'collapsed' : ''}`}>
           <div className="tc-sidebar-top">
-            <Link to="/" className="tc-logo-link">
-              <div className="tc-logo-icon">
-                <Scale size={24} color="#fff" />
-              </div>
-              <div className="tc-logo-text">
-                <span className="tc-brand-name">Legal DEVA</span>
-                <span className="tc-brand-sub">AI Judicial Portal</span>
-              </div>
-            </Link>
+            <div className="tc-sidebar-header">
+              <Link to="/" className="tc-logo-link">
+                <div className="tc-logo-icon">
+                  <Scale size={24} color="#fff" />
+                </div>
+                <div className="tc-logo-text">
+                  <span className="tc-brand-name">Legal DEVA</span>
+                  <span className="tc-brand-sub">AI Judicial Portal</span>
+                </div>
+              </Link>
+              <button 
+                className="tc-collapse-btn" 
+                onClick={() => setIsCollapsed(!isCollapsed)}
+                title={isCollapsed ? "Expand Sidebar" : "Collapse Sidebar"}
+              >
+                {isCollapsed ? <ChevronRight size={16} /> : <ChevronLeft size={16} />}
+              </button>
+            </div>
 
             <nav className="tc-side-menu">
-              <Link to="/" className="tc-menu-item"><Home size={18} /> Home</Link>
-              <Link to="/track-case" className="tc-menu-item active"><Folder size={18} /> My Cases</Link>
-              <Link to="/track-case" className="tc-menu-item"><Search size={18} /> Track Court Case</Link>
-              <a href="#ai-assistant" className="tc-menu-item"><Bot size={18} /> AI Legal Assistant</a>
+              <Link to="/" className="tc-menu-item"><Home size={18} /> <span>Home</span></Link>
+              <Link to="/track-case" className="tc-menu-item active"><Folder size={18} /> <span>My Cases</span></Link>
+              <Link to="/track-case" className="tc-menu-item"><Search size={18} /> <span>Track Court Case</span></Link>
+              <a href="#ai-assistant" className="tc-menu-item"><Bot size={18} /> <span>AI Legal Assistant</span></a>
               <a href="#helpdesk" className="tc-menu-item tc-menu-helpdesk">
                 <div className="tc-menu-helpdesk-main">
                   <Headphones size={18} /> <span>Multilingual Help Desk</span>
                 </div>
                 <span className="tc-menu-helpdesk-sub">Voice + Chat support in Marathi, Hindi, Gujarati, Kannada, English</span>
               </a>
-              <Link to="/nari-nyaya" className="tc-menu-item"><Scale size={18} /> Know Your Rights</Link>
+              <Link to="/nari-nyaya" className="tc-menu-item"><Scale size={18} /> <span>Know Your Rights</span></Link>
             </nav>
           </div>
           <button className="tc-sidebar-btn">Start New Filing</button>

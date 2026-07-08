@@ -1,16 +1,17 @@
 const express = require('express');
 const cors = require('cors');
 const axios = require('axios');
-require('dotenv').config();
 const nodemailer = require('nodemailer');
 const fs = require('fs');
 const path = require('path');
+const os = require('os');
+require('dotenv').config({ path: path.join(__dirname, '.env') });
 const multer = require('multer');
 const { Buffer } = require('buffer');
 
 const app = express();
 
-const DOCS_DIR = '/Users/admin/Documents/ecourt documents';
+const DOCS_DIR = path.join(os.homedir(), 'Documents', 'ecourt documents');
 
 // Configure multer storage for document ingestion
 const storage = multer.diskStorage({
@@ -28,7 +29,10 @@ const storage = multer.diskStorage({
 const upload = multer({ storage: storage });
 
 const emailTransporter = nodemailer.createTransport({
-  service: 'gmail',
+  host: 'smtp.gmail.com',
+  port: 587,
+  secure: false, // Use STARTTLS on port 587
+  family: 4,     // Force IPv4 to bypass IPv6 EHOSTUNREACH connection errors
   auth: {
     user: process.env.GMAIL_EMAIL || 'strangerthings22002@gmail.com',
     pass: process.env.GMAIL_APP_PASSWORD || 'hwnkimpickcafhnu',
@@ -798,7 +802,10 @@ app.post('/api/research/reingest', async (req, res) => {
 // 4. Download source documents
 app.get('/api/research/documents/download/:filename', (req, res) => {
   try {
-    const filename = req.params.filename;
+    let filename = req.params.filename;
+    // Strip trailing category in parentheses (e.g., " (ecourt documents)")
+    filename = filename.replace(/\s*\([^)]*\)\s*$/, '');
+
     // Security check to prevent directory traversal
     if (filename.includes('..') || filename.includes('/') || filename.includes('\\')) {
       return res.status(400).json({ error: 'Invalid filename' });
@@ -807,7 +814,8 @@ app.get('/api/research/documents/download/:filename', (req, res) => {
     if (!fs.existsSync(filePath)) {
       return res.status(404).json({ error: 'File not found' });
     }
-    return res.download(filePath, filename);
+    res.setHeader('Content-Disposition', 'inline');
+    return res.sendFile(filePath);
   } catch (error) {
     console.error('Failed to download document:', error);
     return res.status(500).json({ error: 'Internal server error' });

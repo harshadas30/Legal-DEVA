@@ -6,8 +6,8 @@
   "scripts": {
     "dev": "vite",
     "dev:backend": "node backend/server.js",
-    "dev:rag": ".venv/bin/python backend/rag_service.py",
-    "dev:all": "concurrently -n \"FRONTEND,NODE,PYTHON\" -c \"cyan,yellow,magenta\" \"vite --host\" \"node backend/server.js\" \".venv/bin/python backend/rag_service.py\"",
+    "dev:rag": "venv/bin/python backend/rag_service.py",
+    "dev:all": "concurrently -n \"FRONTEND,NODE,PYTHON\" -c \"cyan,yellow,magenta\" \"vite --host\" \"node backend/server.js\" \"venv/bin/python backend/rag_service.py\"",
     "restart:backend": "kill $(lsof -ti :3001) 2>/dev/null; sleep 1; node backend/server.js",
     "start:backend": "bash start-backend.sh",
     "build": "vite build",
