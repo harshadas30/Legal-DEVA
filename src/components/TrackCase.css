@@ -39,6 +39,115 @@
   box-sizing: border-box;
   z-index: 10;
   border-right: 1px solid rgba(255, 255, 255, 0.05);
+  transition: width 0.3s cubic-bezier(0.4, 0, 0.2, 1), padding 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.tc-sidebar-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+}
+
+.tc-collapse-btn {
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  color: rgba(255, 255, 255, 0.8);
+  border-radius: 6px;
+  width: 28px;
+  height: 28px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  padding: 0;
+}
+
+.tc-collapse-btn:hover {
+  background: rgba(255, 255, 255, 0.12);
+  color: #fff;
+  border-color: rgba(255, 255, 255, 0.2);
+}
+
+@media (min-width: 769px) {
+  .tc-sidebar.collapsed {
+    width: 72px;
+    padding: 24px 12px;
+    align-items: center;
+  }
+
+  .tc-sidebar.collapsed .tc-sidebar-header {
+    flex-direction: column;
+    gap: 16px;
+    margin-bottom: 24px;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+  }
+
+  .tc-sidebar.collapsed .tc-logo-link {
+    padding-left: 0;
+    margin-bottom: 0;
+    justify-content: center;
+    gap: 0;
+  }
+
+  .tc-sidebar.collapsed .tc-logo-text {
+    display: none;
+  }
+
+  .tc-sidebar.collapsed .tc-side-menu {
+    align-items: center;
+    width: 100%;
+  }
+
+  .tc-sidebar.collapsed .tc-menu-item {
+    justify-content: center;
+    padding: 12px;
+    width: 44px;
+    height: 44px;
+    border-radius: 8px;
+    overflow: hidden;
+    gap: 0;
+  }
+
+  .tc-sidebar.collapsed .tc-menu-item span {
+    display: none;
+  }
+
+  .tc-sidebar.collapsed .tc-menu-helpdesk {
+    padding: 0;
+    height: 44px;
+    width: 44px;
+    justify-content: center;
+    align-items: center;
+  }
+
+  .tc-sidebar.collapsed .tc-menu-helpdesk-main {
+    justify-content: center;
+    gap: 0;
+  }
+
+  .tc-sidebar.collapsed .tc-menu-helpdesk-sub {
+    display: none;
+  }
+
+  .tc-sidebar.collapsed .tc-sidebar-btn {
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0;
+    border-radius: 8px;
+  }
+
+  .tc-sidebar.collapsed .tc-sidebar-btn::after {
+    content: '📝';
+    font-size: 18px;
+  }
 }
 
 .tc-sidebar-top {
