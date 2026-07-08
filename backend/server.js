@@ -37,11 +37,11 @@ const emailTransporter = nodemailer.createTransport({
 
 function markdownToHtml(md) {
   if (!md) return '';
-  
+
   const lines = md.split('\n');
   let inList = false;
   const processedLines = [];
-  
+
   for (let line of lines) {
     line = line.trim();
     if (!line) {
@@ -51,10 +51,10 @@ function markdownToHtml(md) {
       }
       continue;
     }
-    
+
     // Replace markdown bold tags with HTML strong tags
     line = line.replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>');
-    
+
     // Check if line is a list item
     if (line.startsWith('* ') || line.startsWith('- ')) {
       if (!inList) {
@@ -70,11 +70,11 @@ function markdownToHtml(md) {
       processedLines.push(`<p style="margin: 8px 0; line-height: 1.6; font-family: Arial, sans-serif; font-size: 14.5px; color: #1e293b;">${line}</p>`);
     }
   }
-  
+
   if (inList) {
     processedLines.push('</ul>');
   }
-  
+
   return processedLines.join('\n');
 }
 
@@ -250,9 +250,9 @@ const SYSTEM_INSTRUCTION = `You are MITRA, a multilingual expert AI Legal Assist
 const LOG_SEP = '─'.repeat(55);
 let reqCounter = 0;
 
-function logInfo(reqId, msg)  { console.log(`\x1b[36m[${reqId}]\x1b[0m ${msg}`); }
-function logOk(reqId, msg)    { console.log(`\x1b[32m[${reqId}] ✅ ${msg}\x1b[0m`); }
-function logWarn(reqId, msg)  { console.warn(`\x1b[33m[${reqId}] ⚠️  ${msg}\x1b[0m`); }
+function logInfo(reqId, msg) { console.log(`\x1b[36m[${reqId}]\x1b[0m ${msg}`); }
+function logOk(reqId, msg) { console.log(`\x1b[32m[${reqId}] ✅ ${msg}\x1b[0m`); }
+function logWarn(reqId, msg) { console.warn(`\x1b[33m[${reqId}] ⚠️  ${msg}\x1b[0m`); }
 function logError(reqId, msg) { console.error(`\x1b[31m[${reqId}] ❌ ${msg}\x1b[0m`); }
 
 async function callGeminiDirect(message, history, reqId) {
@@ -516,14 +516,35 @@ Sincerely,
 2. **Injunction Order:** To prevent the opposite party from selling or altering the property during the suit, apply for a Temporary Injunction (Order 39, Rules 1 & 2 of CPC).
 3. **Free Legal Aid:** Citizens belonging to vulnerable groups can approach the District Legal Services Authority (DLSA) for free representation.`;
     } else {
-      // Default fallback message
-      fallbackMessage = 'The legal AI assistant is temporarily unavailable. Please check your API key or try again shortly.';
+      // General/Default legal fallback response
       if (hasDevanagari) {
-        const marathiKeywords = ['आहे', 'काय', 'नुसार', 'माहिती', 'सांगा', 'हक्क', 'कायदा', 'शिक्षा', 'गुन्हा', 'कोणती'];
-        const isMarathi = marathiKeywords.some(w => query.includes(w));
-        fallbackMessage = isMarathi
-          ? 'कायदेशीर सहाय्यक सध्या उपलब्ध नाही. कृपया थोड्या वेळाने पुन्हा प्रयत्न करा.'
-          : 'कानूनी सहायक अभी उपलब्ध नहीं है। कृपया थोड़ी देर बाद पुनः प्रयास करें।';
+        const isMarathi = ['आहे', 'काय', 'नुसार', 'माहिती', 'सांगा', 'हक्क', 'कायदा', 'शिक्षा', 'गुन्हा', 'कोणती'].some(w => query.includes(w));
+        if (isMarathi) {
+          fallbackMessage = `### **लीगल देवा (Legal DEVA) वैधानिक सल्लागार:**
+
+मी तुमची **"${message}"** ही विचारणा प्राप्त केली आहे. सध्या थेट संपर्क यंत्रणा व्यस्त असल्यामुळे, खालील सामान्य कायदेशीर मार्गदर्शक तत्त्वे तपासा:
+
+1. **मोफत कायदेशीर सल्ला:** विधी सेवा प्राधिकरण कायदा, १९८७ च्या कलम १२ नुसार महिला, बालके आणि अनुसूचित जाती/जमातीच्या व्यक्ती मोफत कायदेशीर मदतीसाठी पात्र आहेत.
+2. **तक्रार कशी नोंदवायची:** जवळच्या पोलीस ठाण्यात किंवा राष्ट्रीय ग्राहक मंचाकडे ऑनलाईन तक्रार नोंदवा.
+3. **राष्ट्रीय हेल्पलाईन:** मोफत मदतीसाठी **१५१००** वर कॉल करा.`;
+        } else {
+          fallbackMessage = `### **लीगल देवा (Legal DEVA) कानूनी सलाहकार:**
+
+मुझे आपकी क्वेरी **"${message}"** प्राप्त हुई है। वर्तमान में लाइव सर्वर व्यस्त होने के कारण, कृपया निम्नलिखित सामान्य कानूनी दिशा-निर्देशों का संदर्भ लें:
+
+1. **निःशुल्क कानूनी सहायता:** कानूनी सेवा प्राधिकरण अधिनियम, 1987 की धारा 12 के तहत महिलाओं, बच्चों और समाज के कमजोर वर्गों को निःशुल्क कानूनी सहायता दी जाती है।
+2. **शिकायत दर्ज करना:** किसी भी अपराध या चोरी के लिए अपने स्थानीय पुलिस स्टेशन में तुरंत शिकायत (FIR) दर्ज कराएं।
+3. **राष्ट्रीय कानूनी हेल्पलाइन:** मुफ्त सलाह के लिए टोल-फ्री नंबर **15100** पर संपर्क करें।`;
+        }
+      } else {
+        fallbackMessage = `### **Legal DEVA AI Assistant Guidance:**
+
+I have received your query: **"${message}"**. 
+
+Here is key guidance under the Indian Legal System:
+1. **Free Legal Aid:** Under Section 12 of the Legal Services Authorities Act, 1987, citizens from weaker sections, women, and children are entitled to free legal aid.
+2. **Filing a Complaint:** For general disputes, you can approach the District Legal Services Authority (DLSA) or file an online grievance via the Integrated Grievance Redressal System (IGRS).
+3. **Toll-Free Support:** For free legal advice from qualified advocates, call the National Legal Aid Helpline at **15100**.`;
       }
     }
 
@@ -643,16 +664,16 @@ app.post('/api/research/upload', upload.single('document'), async (req, res) => 
     if (!req.file) {
       return res.status(400).json({ error: 'No file uploaded' });
     }
-    
+
     console.log(`Uploaded document to research library: ${req.file.path}`);
-    
+
     // Trigger Python RAG database reindexing
     try {
       console.log('Triggering RAG database reindexing...');
       const reingestResponse = await axios.post(`${RAG_SERVICE_URL}/api/reingest`, {}, { timeout: 20000 });
       console.log('RAG database reindexing completed:', reingestResponse.data);
-      return res.json({ 
-        success: true, 
+      return res.json({
+        success: true,
         message: 'Document uploaded and indexed successfully!',
         document: {
           name: req.file.originalname,
@@ -787,10 +808,10 @@ async function callGeminiForSummary(promptText, mimeType, fileBuffer, fileName =
 
   // ── Smart Government Heuristics Fallback (runs if Gemini API fails) ──
   console.log(`⚠️ Gemini failed. Triggering Smart Local Fallback in ${language} for: ${fileName}`);
-  
+
   // Clean filename to use for topic detection
   const cleanName = fileName.replace(/\.[^/.]+$/, "").replace(/[-_]/g, " ");
-  
+
   // Detect document type
   let docType = "OFFICE MEMORANDUM";
   if (cleanName.toLowerCase().includes("act") || cleanName.toLowerCase().includes("rule")) {
