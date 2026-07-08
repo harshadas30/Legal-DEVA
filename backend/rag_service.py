@@ -31,6 +31,24 @@ from chromadb.utils.embedding_functions import SentenceTransformerEmbeddingFunct
 from google import genai as google_genai
 from google.genai import types as genai_types
 
+# Resolve paths relative to this file
+_BACKEND_DIR = Path(__file__).parent
+_PROJECT_ROOT = _BACKEND_DIR.parent
+
+# Load .env manually
+env_path = _BACKEND_DIR / ".env"
+if env_path.exists():
+    with open(env_path, "r", encoding="utf-8") as f:
+        for line in f:
+            line = line.strip()
+            if line and not line.startswith("#") and "=" in line:
+                key, val = line.split("=", 1)
+                # Strip potential surrounding quotes from env values
+                val = val.strip()
+                if (val.startswith('"') and val.endswith('"')) or (val.startswith("'") and val.endswith("'")):
+                    val = val[1:-1]
+                os.environ[key.strip()] = val
+
 # ────────────────────────────────────────────────────────────
 # Config
 # ────────────────────────────────────────────────────────────
@@ -39,10 +57,7 @@ GEMINI_API_KEY = os.environ.get(
     "AQ.Ab8RN6JkVHqPk56c1XaOSV-yL8S19j-kt6mBrMxuGfPWwQ2cyg"
 )
 
-# Resolve paths relative to this file
-_BACKEND_DIR = Path(__file__).parent
-_PROJECT_ROOT = _BACKEND_DIR.parent
-DOCS_DIR = _PROJECT_ROOT.parent / "ecourt documents"
+DOCS_DIR = Path.home() / "Documents" / "ecourt documents"
 CHROMA_DIR = _BACKEND_DIR / "chroma_db"
 COLLECTION_NAME = "legal_deva_docs"
 RAG_PORT = 3002

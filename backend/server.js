@@ -1,15 +1,16 @@
 const express = require('express');
 const cors = require('cors');
 const axios = require('axios');
-require('dotenv').config();
 const nodemailer = require('nodemailer');
 const fs = require('fs');
 const path = require('path');
+const os = require('os');
+require('dotenv').config({ path: path.join(__dirname, '.env') });
 const multer = require('multer');
 
 const app = express();
 
-const DOCS_DIR = '/Users/admin/Documents/ecourt documents';
+const DOCS_DIR = path.join(os.homedir(), 'Documents', 'ecourt documents');
 
 // Configure multer storage for document ingestion
 const storage = multer.diskStorage({
@@ -27,7 +28,10 @@ const storage = multer.diskStorage({
 const upload = multer({ storage: storage });
 
 const emailTransporter = nodemailer.createTransport({
-  service: 'gmail',
+  host: 'smtp.gmail.com',
+  port: 587,
+  secure: false, // Use STARTTLS on port 587
+  family: 4,     // Force IPv4 to bypass IPv6 EHOSTUNREACH connection errors
   auth: {
     user: process.env.GMAIL_EMAIL || 'strangerthings22002@gmail.com',
     pass: process.env.GMAIL_APP_PASSWORD || 'hwnkimpickcafhnu',
