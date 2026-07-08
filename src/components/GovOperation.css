@@ -1305,16 +1305,16 @@
 }
 
 @media print {
-  body * {
+  .gov-ops-wrapper * {
     visibility: hidden;
   }
 
-  .ops-document-paper,
-  .ops-document-paper * {
+  .gov-ops-wrapper .ops-document-paper,
+  .gov-ops-wrapper .ops-document-paper * {
     visibility: visible;
   }
 
-  .ops-document-paper {
+  .gov-ops-wrapper .ops-document-paper {
     position: absolute;
     left: 0;
     top: 0;

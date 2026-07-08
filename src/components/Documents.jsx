@@ -1,6 +1,9 @@
 import React, { useEffect, useState } from 'react';
 import Header from './Header';
 import Footer from './Footer';
+import ConversationalFormChat from './ConversationalFormChat';
+import GovernmentApplicationDocument from './GovernmentApplicationDocument';
+import { hasGovernmentDocument } from './governmentDocumentGenerators';
 import { APPLICATION_FORMS } from './documentFormTemplates';
 import {
   FileText, Search, Shield, IdCard, FileBadge, Landmark,
@@ -56,8 +59,11 @@ function buildEmptyForm(form) {
   return values;
 }
 
-function ApplicationFormView({ form, onBack }) {
-  const [values, setValues] = useState(() => buildEmptyForm(form));
+function ApplicationFormView({ form, onBack, initialValues }) {
+  const [values, setValues] = useState(() => ({
+    ...buildEmptyForm(form),
+    ...initialValues,
+  }));
   const [submitted, setSubmitted] = useState(false);
   const meta = ICON_MAP[form.id];
   const Icon = meta?.icon || FileText;
@@ -77,7 +83,15 @@ function ApplicationFormView({ form, onBack }) {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
-  const handlePrint = () => window.print();
+  const handlePrint = () => {
+    const docEl = document.getElementById('government-application-document');
+    if (docEl) {
+      docEl.scrollIntoView({ behavior: 'instant', block: 'start' });
+    }
+    requestAnimationFrame(() => window.print());
+  };
+
+  const showOfficialDocument = submitted && hasGovernmentDocument(form.id);
 
   return (
     <div className="documents-form-view">
@@ -108,14 +122,25 @@ function ApplicationFormView({ form, onBack }) {
 
         <p className="documents-form-act"><strong>Applicable Act / Rule:</strong> {form.act}</p>
 
+        {initialValues && Object.values(initialValues).some(Boolean) && !submitted && (
+          <div className="documents-form-prefilled-notice">
+            <CheckCircle2 size={16} />
+            Application pre-filled from your conversational session. Please review all details before submitting.
+          </div>
+        )}
+
         {submitted ? (
           <div className="documents-form-success">
             <CheckCircle2 size={48} />
             <h3>Application Submitted Successfully</h3>
-            <p>Your {form.title} has been recorded. Download or print a copy for your records and submit to the concerned authority.</p>
+            <p>
+              {showOfficialDocument
+                ? `Your official ${form.title} has been generated below in English, Hindi, and Marathi with complete government matter. Print or download the document, sign it, attach enclosures, and submit to the concerned authority.`
+                : `Your ${form.title} has been recorded. Download or print a copy for your records and submit to the concerned authority.`}
+            </p>
             <div className="documents-form-success-actions">
               <button type="button" className="documents-btn-primary" onClick={handlePrint}>
-                <Printer size={16} /> Print Application
+                <Printer size={16} /> {showOfficialDocument ? 'Print / Download Document' : 'Print Application'}
               </button>
               <button type="button" className="documents-btn-outline" onClick={handleReset}>
                 Fill New Application
@@ -190,7 +215,17 @@ function ApplicationFormView({ form, onBack }) {
           </form>
         )}
 
-        {submitted && (
+        {submitted && showOfficialDocument && (
+          <div className="documents-print-area">
+            <GovernmentApplicationDocument
+              formId={form.id}
+              values={values}
+              form={form}
+            />
+          </div>
+        )}
+
+        {submitted && !showOfficialDocument && (
           <div className="documents-form-preview">
             <h4>Application Summary</h4>
             <div className="documents-preview-grid">
@@ -211,11 +246,39 @@ function ApplicationFormView({ form, onBack }) {
 export default function Documents() {
   const [search, setSearch] = useState('');
   const [activeCategory, setActiveCategory] = useState('All');
+  const [selectedForm, setSelectedForm] = useState(null);
   const [activeForm, setActiveForm] = useState(null);
+  const [prefilledValues, setPrefilledValues] = useState(null);
 
   useEffect(() => {
     window.scrollTo(0, 0);
   }, [activeForm]);
+
+  const handleFormSelect = (doc) => {
+    setSelectedForm(doc);
+    setPrefilledValues(null);
+  };
+
+  const handleConversationComplete = (answers) => {
+    setPrefilledValues(answers);
+    setActiveForm(selectedForm);
+    setSelectedForm(null);
+  };
+
+  const handleConversationSkip = () => {
+    setPrefilledValues(null);
+    setActiveForm(selectedForm);
+    setSelectedForm(null);
+  };
+
+  const handleConversationClose = () => {
+    setSelectedForm(null);
+  };
+
+  const handleFormBack = () => {
+    setActiveForm(null);
+    setPrefilledValues(null);
+  };
 
   const filtered = APPLICATION_FORMS.filter((doc) => {
     const q = search.toLowerCase();
@@ -248,7 +311,11 @@ export default function Documents() {
 
         <div className="container documents-body">
           {activeForm ? (
-            <ApplicationFormView form={activeForm} onBack={() => setActiveForm(null)} />
+            <ApplicationFormView
+              form={activeForm}
+              onBack={handleFormBack}
+              initialValues={prefilledValues}
+            />
           ) : (
             <>
               <div className="documents-toolbar">
@@ -280,7 +347,7 @@ export default function Documents() {
 
               <div className="documents-tiles-grid">
                 {filtered.map((doc) => (
-                    <article key={doc.id} className="documents-tile" onClick={() => setActiveForm(doc)}>
+                    <article key={doc.id} className="documents-tile" onClick={() => handleFormSelect(doc)}>
                       <div className="documents-tile-image">
                         <img src={TILE_IMAGES[doc.id]} alt={doc.title} loading="lazy" />
                         <span className="documents-tile-tag">{doc.tag}</span>
@@ -309,6 +376,15 @@ export default function Documents() {
       </main>
 
       <Footer />
+
+      {selectedForm && (
+        <ConversationalFormChat
+          form={selectedForm}
+          onComplete={handleConversationComplete}
+          onSkip={handleConversationSkip}
+          onClose={handleConversationClose}
+        />
+      )}
     </div>
   );
 }

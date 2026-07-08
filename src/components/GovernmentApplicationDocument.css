@@ -1,0 +1,442 @@
+.govdoc-document {
+  position: relative;
+  background: #fff;
+  border: 2px solid #05327d;
+  padding: 32px 36px;
+  margin-top: 24px;
+  font-family: 'Times New Roman', 'Georgia', serif;
+  color: #1a1a1a;
+  line-height: 1.65;
+  overflow: hidden;
+}
+
+.govdoc-watermark {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%) rotate(-35deg);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  font-size: 36px;
+  font-weight: 700;
+  color: rgba(5, 50, 125, 0.04);
+  white-space: nowrap;
+  pointer-events: none;
+  user-select: none;
+  letter-spacing: 2px;
+  text-align: center;
+}
+
+/* ── Trilingual text blocks ── */
+.govdoc-tri {
+  margin-bottom: 4px;
+}
+
+.govdoc-tri-en {
+  font-size: 14px;
+  color: #0f172a;
+  margin: 0 0 3px;
+  line-height: 1.55;
+}
+
+.govdoc-tri-hi {
+  font-size: 13px;
+  color: #334155;
+  margin: 0 0 3px;
+  line-height: 1.55;
+  font-family: 'Noto Sans Devanagari', 'Mangal', sans-serif;
+}
+
+.govdoc-tri-mr {
+  font-size: 13px;
+  color: #475569;
+  margin: 0 0 6px;
+  line-height: 1.55;
+  font-family: 'Noto Sans Devanagari', 'Mangal', sans-serif;
+}
+
+.govdoc-tri-label {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.govdoc-tri-label .govdoc-tri-en,
+.govdoc-tri-label .govdoc-tri-hi,
+.govdoc-tri-label .govdoc-tri-mr {
+  font-size: 11px;
+  margin: 0;
+  line-height: 1.4;
+}
+
+.govdoc-lang-badge-bar {
+  display: flex;
+  gap: 8px;
+  margin-top: 10px;
+  padding-top: 8px;
+  border-top: 1px dashed #cbd5e1;
+}
+
+.govdoc-lang-badge-bar span {
+  font-size: 10px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  padding: 3px 10px;
+  border-radius: 12px;
+  background: #f1f5f9;
+  color: #05327d;
+}
+
+.govdoc-lang-badge-bar span:nth-child(2) {
+  background: #fff7ed;
+  color: #c2410c;
+}
+
+.govdoc-lang-badge-bar span:nth-child(3) {
+  background: #f0fdf4;
+  color: #15803d;
+}
+
+.govdoc-header {
+  border-bottom: 3px double #05327d;
+  padding-bottom: 16px;
+  margin-bottom: 24px;
+}
+
+.govdoc-header-top {
+  display: flex;
+  align-items: flex-start;
+  gap: 16px;
+}
+
+.govdoc-emblem {
+  width: 64px;
+  height: auto;
+  flex-shrink: 0;
+}
+
+.govdoc-header-text {
+  flex: 1;
+}
+
+.govdoc-govt-line .govdoc-tri-en {
+  font-size: 13px;
+  font-weight: 700;
+  color: #05327d;
+}
+
+.govdoc-govt-line .govdoc-tri-hi,
+.govdoc-govt-line .govdoc-tri-mr {
+  font-size: 12px;
+  font-weight: 600;
+  color: #05327d;
+}
+
+.govdoc-dept-line .govdoc-tri-en,
+.govdoc-dept-line .govdoc-tri-hi,
+.govdoc-dept-line .govdoc-tri-mr {
+  font-size: 11px;
+  color: #475569;
+}
+
+.govdoc-main-title .govdoc-tri-en {
+  font-size: 16px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.3px;
+}
+
+.govdoc-main-title .govdoc-tri-hi,
+.govdoc-main-title .govdoc-tri-mr {
+  font-size: 14px;
+  font-weight: 600;
+  color: #c2410c;
+}
+
+.govdoc-meta {
+  text-align: right;
+  flex-shrink: 0;
+}
+
+.govdoc-form-no {
+  display: inline-block;
+  background: #05327d;
+  color: #fff;
+  font-size: 10px;
+  font-weight: 700;
+  padding: 4px 10px;
+  letter-spacing: 1px;
+  margin-bottom: 8px;
+}
+
+.govdoc-ref-block {
+  font-size: 12px;
+  color: #334155;
+}
+
+.govdoc-ref-block p {
+  margin: 2px 0;
+}
+
+.govdoc-act-bar {
+  margin-top: 12px;
+  font-size: 12px;
+  background: #f8fafc;
+  border-left: 4px solid #f47920;
+  padding: 8px 12px;
+  color: #334155;
+}
+
+.govdoc-act-bar .govdoc-tri {
+  margin-top: 6px;
+}
+
+.govdoc-act-bar .govdoc-tri-en,
+.govdoc-act-bar .govdoc-tri-hi,
+.govdoc-act-bar .govdoc-tri-mr {
+  font-size: 12px;
+}
+
+.govdoc-body {
+  position: relative;
+  z-index: 1;
+}
+
+.govdoc-address {
+  margin-bottom: 8px;
+}
+
+.govdoc-address .govdoc-tri {
+  margin-bottom: 2px;
+}
+
+.govdoc-subject {
+  margin: 20px 0 8px;
+}
+
+.govdoc-reference {
+  margin: 0 0 16px;
+}
+
+.govdoc-paragraph {
+  margin: 0 0 14px;
+}
+
+.govdoc-section-title {
+  margin: 20px 0 10px;
+}
+
+.govdoc-subject .govdoc-tri-en,
+.govdoc-subject .govdoc-tri-hi,
+.govdoc-subject .govdoc-tri-mr {
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.govdoc-reference .govdoc-tri-en,
+.govdoc-reference .govdoc-tri-hi,
+.govdoc-reference .govdoc-tri-mr {
+  font-size: 12px;
+  font-style: italic;
+  color: #475569;
+}
+
+.govdoc-salutation {
+  margin: 16px 0 12px;
+}
+
+.govdoc-paragraph .govdoc-tri-en,
+.govdoc-paragraph .govdoc-tri-hi,
+.govdoc-paragraph .govdoc-tri-mr {
+  text-align: justify;
+}
+
+.govdoc-section-title .govdoc-tri-en,
+.govdoc-section-title .govdoc-tri-hi,
+.govdoc-section-title .govdoc-tri-mr {
+  font-size: 12px;
+  font-weight: 700;
+  color: #05327d;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  padding-bottom: 4px;
+  border-bottom: 1px solid #cbd5e1;
+  margin-bottom: 8px;
+}
+
+.govdoc-table {
+  width: 100%;
+  border-collapse: collapse;
+  margin-bottom: 16px;
+  font-size: 13px;
+}
+
+.govdoc-table td {
+  border: 1px solid #94a3b8;
+  padding: 8px 12px;
+  vertical-align: top;
+}
+
+.govdoc-table-label {
+  width: 38%;
+  background: #f1f5f9;
+  font-weight: 600;
+  color: #334155;
+}
+
+.govdoc-table-value {
+  background: #fff;
+  color: #0f172a;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+.govdoc-numbered-list {
+  margin: 0 0 16px;
+  padding-left: 22px;
+  font-size: 13px;
+}
+
+.govdoc-numbered-list li {
+  margin-bottom: 6px;
+}
+
+.govdoc-declaration {
+  background: #fffbeb;
+  border: 1px solid #fcd34d;
+  padding: 14px 16px;
+  margin: 20px 0;
+  font-size: 13px;
+}
+
+.govdoc-declaration .govdoc-tri-en,
+.govdoc-declaration .govdoc-tri-hi,
+.govdoc-declaration .govdoc-tri-mr {
+  font-size: 13px;
+  text-align: justify;
+}
+
+.govdoc-signature {
+  margin: 28px 0 20px;
+  text-align: right;
+}
+
+.govdoc-signature .govdoc-tri-en,
+.govdoc-signature .govdoc-tri-hi,
+.govdoc-signature .govdoc-tri-mr {
+  font-size: 13px;
+}
+
+.govdoc-enclosures {
+  margin: 20px 0;
+  font-size: 13px;
+}
+
+.govdoc-enclosures ul {
+  margin: 8px 0 0;
+  padding-left: 20px;
+}
+
+.govdoc-enclosures li {
+  margin-bottom: 4px;
+}
+
+.govdoc-office-use {
+  margin-top: 28px;
+  padding-top: 16px;
+  border-top: 2px dashed #94a3b8;
+  page-break-inside: avoid;
+}
+
+.govdoc-office-table .govdoc-blank-cell {
+  min-height: 28px;
+  background: #fafafa;
+}
+
+.govdoc-verification {
+  margin-top: 24px;
+  padding: 16px;
+  border: 1px dashed #64748b;
+  font-size: 13px;
+  page-break-inside: avoid;
+}
+
+.govdoc-verification p {
+  margin: 8px 0;
+  text-align: justify;
+}
+
+.govdoc-verification-sig {
+  margin-top: 20px;
+}
+
+.govdoc-verification-sig p {
+  margin: 4px 0;
+}
+
+.govdoc-footer {
+  margin-top: 28px;
+  padding-top: 14px;
+  border-top: 1px solid #cbd5e1;
+  font-size: 10px;
+  color: #64748b;
+  text-align: center;
+}
+
+.govdoc-footer-note {
+  margin-top: 6px;
+  font-weight: 600;
+}
+
+@media print {
+  .govdoc-document {
+    border: 1px solid #000;
+    padding: 16px 20px;
+    margin: 0;
+    overflow: visible;
+    box-shadow: none;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  .govdoc-watermark {
+    color: rgba(0, 0, 0, 0.04);
+  }
+
+  .govdoc-tri-en,
+  .govdoc-tri-hi,
+  .govdoc-tri-mr,
+  .govdoc-table-value,
+  .govdoc-table-label,
+  .govdoc-footer,
+  .govdoc-footer-note {
+    color: #000 !important;
+  }
+
+  .govdoc-office-use,
+  .govdoc-verification {
+    page-break-inside: avoid;
+  }
+}
+
+@media (max-width: 768px) {
+  .govdoc-document {
+    padding: 20px 16px;
+  }
+
+  .govdoc-header-top {
+    flex-direction: column;
+  }
+
+  .govdoc-meta {
+    text-align: left;
+  }
+
+  .govdoc-table-label {
+    width: 42%;
+  }
+}

@@ -391,6 +391,19 @@
   margin-bottom: 24px;
 }
 
+.documents-form-prefilled-notice {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  color: #047857;
+  background: #ecfdf5;
+  border: 1px solid #a7f3d0;
+  border-radius: 8px;
+  padding: 10px 14px;
+  margin-bottom: 16px;
+}
+
 .documents-form-section-title {
   font-size: 13px;
   font-weight: 800;
@@ -601,20 +614,50 @@
 }
 
 @media print {
-  .documents-back-btn,
-  .documents-form-actions,
-  .documents-form-success-actions,
   .header,
   .footer,
   .documents-hero,
-  .global-chat-fab {
+  .global-chat-fab,
+  .documents-back-btn,
+  .documents-form-actions,
+  .documents-form-success-actions,
+  .documents-form-success,
+  .documents-form-prefilled-notice,
+  .documents-form-header,
+  .documents-form-act {
     display: none !important;
+  }
+
+  .documents-form-view * {
+    visibility: hidden;
+  }
+
+  .documents-form-view .documents-print-area,
+  .documents-form-view .documents-print-area *,
+  .documents-form-view .documents-form-preview,
+  .documents-form-view .documents-form-preview * {
+    visibility: visible;
+  }
+
+  .documents-form-view .documents-print-area {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 100%;
   }
 
   .documents-form-paper {
     box-shadow: none;
     border: none;
     padding: 0;
+  }
+
+  .documents-form-view {
+    padding: 0;
+  }
+
+  .documents-page-wrapper {
+    background: #fff;
   }
 }
 
