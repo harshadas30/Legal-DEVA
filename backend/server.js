@@ -601,7 +601,10 @@ app.post('/api/research/reingest', async (req, res) => {
 // 4. Download source documents
 app.get('/api/research/documents/download/:filename', (req, res) => {
   try {
-    const filename = req.params.filename;
+    let filename = req.params.filename;
+    // Strip trailing category in parentheses (e.g., " (ecourt documents)")
+    filename = filename.replace(/\s*\([^)]*\)\s*$/, '');
+
     // Security check to prevent directory traversal
     if (filename.includes('..') || filename.includes('/') || filename.includes('\\')) {
       return res.status(400).json({ error: 'Invalid filename' });
@@ -610,7 +613,8 @@ app.get('/api/research/documents/download/:filename', (req, res) => {
     if (!fs.existsSync(filePath)) {
       return res.status(404).json({ error: 'File not found' });
     }
-    return res.download(filePath, filename);
+    res.setHeader('Content-Disposition', 'inline');
+    return res.sendFile(filePath);
   } catch (error) {
     console.error('Failed to download document:', error);
     return res.status(500).json({ error: 'Internal server error' });
