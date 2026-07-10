@@ -367,9 +367,9 @@ export default function GovOperation() {
       });
       setEditedSubject(`Review of PDF: ${name}`);
       setEditedParas([
-        'The PDF document preview is loaded successfully in the viewer.',
-        'However, the AI Summarizer failed to connect or generate a summary.',
-        'Please ensure the Flask backend service on port 3002 is active.',
+        'The PDF document preview has been loaded successfully in the viewer.',
+        'However, the AI Summarizer encountered a network or API quota error while generating the summary.',
+        'Please verify that the Legal DEVA Node backend server on port 3001 is active and your internet connection is stable.',
         'You can view the document natively in the PDF preview tab above.'
       ]);
       setLogs(prev => [

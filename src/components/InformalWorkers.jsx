@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { 
-  Home, FolderOpen, Venus, Tractor, HardHat, Folder, Bell, Settings, LogOut,
+import {
+  Home, FolderOpen, Venus, Tractor, HardHat, ShoppingCart, Folder, Bell, Settings, LogOut,
   Search, Play, FileText, ChevronRight, Download, Users, Landmark, Scale, BookOpen, ShieldAlert
 } from 'lucide-react';
 import './NariNyayaSeva.css'; // Shared stylesheet for matching layout
@@ -31,14 +31,14 @@ export default function InformalWorkers() {
   return (
     <div className="nari-nyaya-container">
       <div className="nns-layout-wrapper">
-        
+
         {/* Left Sidebar - Shared identical structure and styling with Nari Nyaya Seva */}
         <aside className="nns-sidebar">
           <div className="nns-sidebar-top">
             <Link to="/" className="nns-logo-link">
               <img src="/ashoka-emble.png" alt="Ashoka Emblem" className="nns-logo-emblem" />
               <div className="nns-logo-text">
-                <span className="nns-brand-name">NALSA<br />LEGAL DEVA</span>
+                <span className="nns-brand-name">NAYA <br />DEVA</span>
                 <span className="nns-brand-sub">Department of Justice, Govt. of India</span>
               </div>
             </Link>
@@ -51,6 +51,7 @@ export default function InformalWorkers() {
               <Link to="/nari-nyaya" className="menu-item"><Venus size={18} /> Women</Link>
               <Link to="/kisan-seva" className="menu-item"><Tractor size={18} /> Farmers</Link>
               <Link to="/informal-workers" className="menu-item active"><HardHat size={18} /> Informal Workers</Link>
+              <Link to="/consumer-rights" className="menu-item"><ShoppingCart size={18} /> Consumer Rights</Link>
 
               <div className="menu-divider"></div>
 
@@ -70,7 +71,7 @@ export default function InformalWorkers() {
 
         {/* Main Content Wrapper */}
         <div className="nns-main-wrapper">
-          
+
           {/* Top Navbar - Shared styling with Nari Nyaya Seva */}
           <header className="nns-header">
             <div className="nns-header-left">
@@ -90,7 +91,7 @@ export default function InformalWorkers() {
 
           {/* Main Content Area */}
           <main className="nns-main iw-main-content">
-            
+
             <section className="iw-hero-section">
               <img src="/image.png" alt="Informal Worker Rights Illustration" className="iw-hero-bg-image" />
               <div className="iw-hero-overlay">
@@ -100,14 +101,7 @@ export default function InformalWorkers() {
                   <p className="iw-hero-desc">
                     One-stop digital gateway for e-Shram registration, universal social security identification, and legal awareness for informal workers.
                   </p>
-                  <div className="iw-hero-actions">
-                    <button className="iw-btn-white">
-                      <FileText size={18} /> e-Shram Registration
-                    </button>
-                    <button className="iw-btn-transparent">
-                      View Your Benefits
-                    </button>
-                  </div>
+
                 </div>
               </div>
             </section>
@@ -119,7 +113,7 @@ export default function InformalWorkers() {
                 <p className="iw-section-subtitle">Empowering informal workers through visual legal literacy</p>
               </div>
               <div className="iw-video-card">
-                <div 
+                <div
                   className="iw-video-media-wrapper"
                   style={{ cursor: isPlaying ? 'default' : 'pointer' }}
                   onClick={!isPlaying ? () => setIsPlaying(true) : undefined}
@@ -136,7 +130,7 @@ export default function InformalWorkers() {
                         allowFullScreen
                         style={{ border: 'none', position: 'absolute', top: 0, left: 0, width: '100%', height: '100%' }}
                       ></iframe>
-                      <button 
+                      <button
                         onClick={(e) => {
                           e.stopPropagation();
                           setIsPlaying(false);
@@ -186,7 +180,7 @@ export default function InformalWorkers() {
                     An in-depth video guide on e-Shram benefits, social security identification, minimum wage protections, and occupational safety codes.
                   </p>
                   <div className="iw-video-actions">
-                    <button 
+                    <button
                       className="iw-btn-watch"
                       onClick={() => setIsPlaying(true)}
                       disabled={isPlaying}
@@ -204,7 +198,7 @@ export default function InformalWorkers() {
             {/* Bento Grid: Key Services & Awareness */}
             <section className="iw-section">
               <div className="iw-bento-grid">
-                
+
                 {/* 1. e-Shram Card (Col Span 8 equivalent, which is Col Span 2 in a 3-column grid) */}
                 <div className="iw-bento-card iw-col-2 iw-flex-row">
                   <div className="iw-bento-card-left">
@@ -362,7 +356,7 @@ export default function InformalWorkers() {
               ></iframe>
             )}
             <div style={{ display: 'flex', justifyContent: 'space-between', marginTop: '12px', gap: '10px' }}>
-              <button 
+              <button
                 onClick={() => setUseLocalPlayer(!useLocalPlayer)}
                 style={{
                   background: 'rgba(255,255,255,0.15)',
@@ -377,7 +371,7 @@ export default function InformalWorkers() {
               >
                 {useLocalPlayer ? "◀ Switch to YouTube Player" : "⚠️ Video not loading? Try Local Stream"}
               </button>
-              <button 
+              <button
                 onClick={playRandomVideo}
                 style={{
                   background: 'var(--saffron, #f47920)',

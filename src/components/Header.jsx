@@ -5,12 +5,9 @@ import { Link } from 'react-router-dom';
 const navLinks = [
   { label: 'HOME', href: '/' },
   { label: 'ABOUT US', href: '/about-us' },
-  { label: 'ACTS & RULES', href: '#acts' },
-  { label: 'E-SERVICES', href: '#services' },
   { label: 'DOCUMENTS', href: '/documents' },
   { label: 'LIBRARY', href: '/library' },
   { label: 'GOV OPERATION', href: '/gov-operation' },
-  { label: 'HELP DESK', href: '#' },
   { label: 'LEGAL RESEARCH', href: '/legal-research' },
 ];
 

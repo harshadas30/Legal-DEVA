@@ -278,7 +278,7 @@ export default function MitraChat({ onClose }) {
     const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
     if (SpeechRecognition) {
       const rec = new SpeechRecognition();
-      rec.continuous = false;
+      rec.continuous = true;
       rec.interimResults = false;
       rec.lang = 'en-IN';
 
@@ -296,8 +296,15 @@ export default function MitraChat({ onClose }) {
       };
 
       rec.onresult = (event) => {
-        const transcript = event.results[0][0].transcript;
-        setInput(prev => prev + (prev ? ' ' : '') + transcript);
+        let finalTranscript = '';
+        for (let i = event.resultIndex; i < event.results.length; ++i) {
+          if (event.results[i].isFinal) {
+            finalTranscript += event.results[i][0].transcript;
+          }
+        }
+        if (finalTranscript) {
+          setInput(prev => prev + (prev ? ' ' : '') + finalTranscript.trim());
+        }
       };
 
       recognitionRef.current = rec;
@@ -360,9 +367,6 @@ export default function MitraChat({ onClose }) {
       }
 
       let finalText = responseText;
-      if (!data.situationType && data.sources && data.sources.length > 0) {
-        finalText += `\n\n---\n📚 **Sources:** ${data.sources.map(s => `*${s}*`).join(' · ')}`;
-      }
 
       const botMsg = {
         id: Date.now() + 1,

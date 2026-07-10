@@ -16,7 +16,7 @@ export default function Footer() {
               <span className="footer-emblem"></span>
               <div>
                 <div className="footer-brand">Legal DEVA</div>
-                <div className="footer-brand-sub">National Legal Services Authority</div>
+                <div className="footer-brand-sub">NAYA DEVA & Digital Justice</div>
               </div>
             </div>
             <p className="footer-about">

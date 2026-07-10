@@ -12,6 +12,7 @@ import MitraChat from './components/MitraChat';
 import GovOperation from './components/GovOperation';
 import KisanSeva from './components/KisanSeva';
 import InformalWorkers from './components/InformalWorkers';
+import ConsumerRights from './components/ConsumerRights';
 import AboutUs from './components/AboutUs';
 import Library from './components/Library';
 import LegalResearch from './components/LegalResearch';
@@ -47,6 +48,7 @@ export default function App() {
           <Route path="/gov-operation" element={<GovOperation />} />
           <Route path="/kisan-seva" element={<KisanSeva />} />
           <Route path="/informal-workers" element={<InformalWorkers />} />
+          <Route path="/consumer-rights" element={<ConsumerRights />} />
           <Route path="/about-us" element={<AboutUs />} />
           <Route path="/library" element={<Library />} />
           <Route path="/documents" element={<Documents />} />

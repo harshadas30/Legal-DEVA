@@ -50,7 +50,7 @@ export default function ConversationalFormChat({ form, onComplete, onSkip, onClo
     if (!SpeechRecognition) return;
 
     const rec = new SpeechRecognition();
-    rec.continuous = false;
+    rec.continuous = true;
     rec.interimResults = false;
     rec.lang = language === 'hi' ? 'hi-IN' : language === 'mr' ? 'mr-IN' : 'en-IN';
 
@@ -58,8 +58,15 @@ export default function ConversationalFormChat({ form, onComplete, onSkip, onClo
     rec.onend = () => setIsListening(false);
     rec.onerror = () => setIsListening(false);
     rec.onresult = (event) => {
-      const transcript = event.results[0][0].transcript;
-      setInput((prev) => prev + (prev ? ' ' : '') + transcript);
+      let finalTranscript = '';
+      for (let i = event.resultIndex; i < event.results.length; ++i) {
+        if (event.results[i].isFinal) {
+          finalTranscript += event.results[i][0].transcript;
+        }
+      }
+      if (finalTranscript) {
+        setInput((prev) => prev + (prev ? ' ' : '') + finalTranscript.trim());
+      }
     };
 
     recognitionRef.current = rec;

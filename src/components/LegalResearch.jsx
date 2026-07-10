@@ -25,10 +25,64 @@ export default function LegalResearch() {
   // Ingestion state via paperclip
   const [uploading, setUploading] = useState(false);
   const [uploadStatus, setUploadStatus] = useState(null);
+  const [attachedFiles, setAttachedFiles] = useState([]);
 
   // Voice speech state
   const [isListening, setIsListening] = useState(false);
   const recognitionRef = useRef(null);
+
+  // Load currently ingested files on mount
+  useEffect(() => {
+    fetchFiles();
+  }, []);
+
+  const fetchFiles = async () => {
+    try {
+      const res = await fetch(`${BACKEND_URL}/api/research/documents`);
+      if (res.ok) {
+        const data = await res.json();
+        setAttachedFiles(data.documents || []);
+      }
+    } catch (err) {
+      console.error("Failed to load research library documents:", err);
+    }
+  };
+
+  const handleRemoveFile = async (filename) => {
+    // Optimistically update the UI for snappy responsiveness
+    setAttachedFiles(prev => prev.filter(f => f.name !== filename));
+
+    // Show deleting system message
+    const deleteMsgId = Date.now();
+    setMessages(prev => [...prev, {
+      id: deleteMsgId,
+      role: 'system',
+      content: `🗑 Removing and de-indexing document: **${filename}**...`,
+      time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+    }]);
+
+    try {
+      const res = await fetch(`${BACKEND_URL}/api/research/documents/${encodeURIComponent(filename)}`, {
+        method: 'DELETE'
+      });
+      const data = await res.json();
+      if (res.ok && data.success) {
+        setMessages(prev => prev.map(m => m.id === deleteMsgId ? {
+          ...m,
+          content: `🗑 Successfully removed **${filename}** from the active research database.`
+        } : m));
+        fetchFiles(); // Ensure exact sync with backend
+      } else {
+        throw new Error(data.error || 'Failed to delete');
+      }
+    } catch (err) {
+      setMessages(prev => prev.map(m => m.id === deleteMsgId ? {
+        ...m,
+        content: `❌ Failed to remove **${filename}**: ${err.message}`
+      } : m));
+      fetchFiles(); // Revert on failure
+    }
+  };
 
   useEffect(() => {
     messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
@@ -39,7 +93,7 @@ export default function LegalResearch() {
     const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
     if (SpeechRecognition) {
       const rec = new SpeechRecognition();
-      rec.continuous = false;
+      rec.continuous = true;
       rec.interimResults = false;
       rec.lang = 'en-IN';
 
@@ -50,8 +104,15 @@ export default function LegalResearch() {
         setIsListening(false);
       };
       rec.onresult = (event) => {
-        const transcript = event.results[0][0].transcript;
-        setInput(prev => prev + (prev ? ' ' : '') + transcript);
+        let finalTranscript = '';
+        for (let i = event.resultIndex; i < event.results.length; ++i) {
+          if (event.results[i].isFinal) {
+            finalTranscript += event.results[i][0].transcript;
+          }
+        }
+        if (finalTranscript) {
+          setInput(prev => prev + (prev ? ' ' : '') + finalTranscript.trim());
+        }
       };
       recognitionRef.current = rec;
     }
@@ -101,6 +162,7 @@ export default function LegalResearch() {
           ...m,
           content: `✅ Successfully ingested **${file.name}**! The document chunks are now searchable.`
         } : m));
+        fetchFiles(); // Refresh file list
       } else {
         throw new Error(data.error || 'Upload error');
       }
@@ -143,7 +205,8 @@ export default function LegalResearch() {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           message: userText,
-          history: [] // Standalone research queries
+          history: [], // Standalone research queries
+          isResearch: true
         })
       });
 
@@ -190,9 +253,6 @@ export default function LegalResearch() {
                 </div>
               </div>
             </div>
-            <div className="lr-chat-header-actions">
-              <span className="lr-powered-badge">Powered by Gemini AI</span>
-            </div>
           </div>
 
           {/* Messages Area */}
@@ -214,11 +274,11 @@ export default function LegalResearch() {
                         {msg.sources.map((src, idx) => (
                           <a
                             key={idx}
-                            href={`${BACKEND_URL}/api/research/documents/download/${encodeURIComponent(src)}`}
+                            href={`${BACKEND_URL}/api/research/documents/download/${encodeURIComponent(src.replace(/\s*\([^)]*\)\s*$/, ''))}`}
                             target="_blank"
                             rel="noopener noreferrer"
                             className="lr-msg-source-link"
-                            title={`Download ${src}`}
+                            title={`Download ${src.replace(/\s*\([^)]*\)\s*$/, '')}`}
                           >
                             <span className="lr-source-icon">📄</span>
                             <span className="lr-source-name">{src}</span>
@@ -245,6 +305,7 @@ export default function LegalResearch() {
             )}
             <div ref={messagesEndRef} />
           </div>
+
 
           {/* Input Bar Area */}
           <div className="lr-chat-input-bar">
@@ -283,9 +344,9 @@ export default function LegalResearch() {
               className="lr-send-btn"
               onClick={sendMessage}
               disabled={loading || uploading || !input.trim()}
+              title="Ask Mitra"
             >
-              <Send size={15} />
-              <span>Ask Mitra</span>
+              <Send size={18} />
             </button>
           </div>
         </div>

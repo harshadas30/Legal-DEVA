@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import './NariNyayaSeva.css';
 import { Link } from 'react-router-dom';
-import { Home, FolderOpen, Venus, Tractor, HardHat, Folder, Bell, Settings, LogOut, Play, Download } from 'lucide-react';
+import { Home, FolderOpen, Venus, Tractor, HardHat, ShoppingCart, Folder, Bell, Settings, LogOut, Play, Download } from 'lucide-react';
 
 export default function NariNyayaSeva() {
   const [activeVideoUrl, setActiveVideoUrl] = useState(null);
@@ -20,7 +20,7 @@ export default function NariNyayaSeva() {
             <Link to="/" className="nns-logo-link">
               <img src="/ashoka-emble.png" alt="Ashoka Emblem" className="nns-logo-emblem" />
               <div className="nns-logo-text">
-                <span className="nns-brand-name">NALSA<br />LEGAL DEVA</span>
+                <span className="nns-brand-name">NAYA<br />DEVA</span>
                 <span className="nns-brand-sub">Department of Justice, Govt. of India</span>
               </div>
             </Link>
@@ -33,6 +33,7 @@ export default function NariNyayaSeva() {
               <Link to="/nari-nyaya" className="menu-item active"><Venus size={18} /> Women</Link>
               <Link to="/kisan-seva" className="menu-item"><Tractor size={18} /> Farmers</Link>
               <Link to="/informal-workers" className="menu-item"><HardHat size={18} /> Informal Workers</Link>
+              <Link to="/consumer-rights" className="menu-item"><ShoppingCart size={18} /> Consumer Rights</Link>
 
               <div className="menu-divider"></div>
 
@@ -78,10 +79,7 @@ export default function NariNyayaSeva() {
                 <p className="nns-hero-desc">
                   Nari Nyaya Seva is a dedicated platform designed to provide comprehensive legal guidance and support. Explore your constitutional rights and access justice with ease.
                 </p>
-                <div className="nns-hero-actions">
-                  <button className="nns-btn-primary">Consult AI Assistant</button>
-                  <button className="nns-btn-secondary">Download Rights Handbook</button>
-                </div>
+
               </div>
               <div className="nns-hero-image" style={{ backgroundImage: "url('/nari_nyaya_hero_1781696638434.png')" }}></div>
             </section>
@@ -90,10 +88,10 @@ export default function NariNyayaSeva() {
             <section className="nns-seminar-section">
               <h2 className="nns-section-title">Digital Legal Seminar</h2>
               <div className="nns-seminar-card">
-                <div 
-                  className="nns-seminar-video" 
-                  style={{ 
-                    backgroundImage: isPlaying ? 'none' : "url('/seminar_video_exact.png')", 
+                <div
+                  className="nns-seminar-video"
+                  style={{
+                    backgroundImage: isPlaying ? 'none' : "url('/seminar_video_exact.png')",
                     cursor: isPlaying ? 'default' : 'pointer',
                     backgroundColor: isPlaying ? '#000' : 'transparent'
                   }}
@@ -111,7 +109,7 @@ export default function NariNyayaSeva() {
                         allowFullScreen
                         style={{ border: 'none', borderRadius: '12px', position: 'absolute', top: 0, left: 0, width: '100%', height: '100%' }}
                       ></iframe>
-                      <button 
+                      <button
                         onClick={(e) => {
                           e.stopPropagation();
                           setIsPlaying(false);
@@ -152,7 +150,7 @@ export default function NariNyayaSeva() {
                   <h3 className="nns-seminar-title">Empowering Women:<br />A Guide to Constitutional Rights</h3>
                   <p className="nns-seminar-desc">Watch our comprehensive legal awareness seminar led by expert advocates on property, workplace, and domestic protection laws.</p>
                   <div className="nns-video-actions">
-                    <button 
+                    <button
                       className="nns-btn-watch"
                       onClick={() => setIsPlaying(true)}
                       disabled={isPlaying}

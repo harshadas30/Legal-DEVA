@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { 
-  Home, FolderOpen, Venus, Tractor, HardHat, Folder, Bell, Settings, LogOut,
+import {
+  Home, FolderOpen, Venus, Tractor, HardHat, ShoppingCart, Folder, Bell, Settings, LogOut,
   Search, Play, FileText, ChevronRight, Map, Coins, ShieldCheck, Scale, BookOpen, Download
 } from 'lucide-react';
 import './NariNyayaSeva.css'; // Import the shared styles for sidebar, header, layout and footer
@@ -18,14 +18,14 @@ export default function KisanSeva() {
   return (
     <div className="nari-nyaya-container">
       <div className="nns-layout-wrapper">
-        
+
         {/* Left Sidebar - Shared identical structure and styling with Nari Nyaya Seva */}
         <aside className="nns-sidebar">
           <div className="nns-sidebar-top">
             <Link to="/" className="nns-logo-link">
               <img src="/ashoka-emble.png" alt="Ashoka Emblem" className="nns-logo-emblem" />
               <div className="nns-logo-text">
-                <span className="nns-brand-name">NALSA<br />LEGAL DEVA</span>
+                <span className="nns-brand-name">NAYA<br />DEVA</span>
                 <span className="nns-brand-sub">Department of Justice, Govt. of India</span>
               </div>
             </Link>
@@ -38,6 +38,7 @@ export default function KisanSeva() {
               <Link to="/nari-nyaya" className="menu-item"><Venus size={18} /> Women</Link>
               <Link to="/kisan-seva" className="menu-item active"><Tractor size={18} /> Farmers</Link>
               <Link to="/informal-workers" className="menu-item"><HardHat size={18} /> Informal Workers</Link>
+              <Link to="/consumer-rights" className="menu-item"><ShoppingCart size={18} /> Consumer Rights</Link>
 
               <div className="menu-divider"></div>
 
@@ -57,7 +58,7 @@ export default function KisanSeva() {
 
         {/* Main Content Wrapper */}
         <div className="nns-main-wrapper">
-          
+
           {/* Top Navbar - Shared styling with Nari Nyaya Seva */}
           <header className="nns-header">
             <div className="nns-header-left">
@@ -77,7 +78,7 @@ export default function KisanSeva() {
 
           {/* Main Content Area */}
           <main className="nns-main ks-main-content">
-            
+
             {/* Hero Section */}
             <section className="ks-hero-section">
               <div className="ks-hero-grid">
@@ -85,17 +86,10 @@ export default function KisanSeva() {
                   <span className="ks-hero-badge">GOVERNMENT OF INDIA INITIATIVE</span>
                   <h1 className="ks-hero-title">Empowering Our Annadata with Legal Clarity</h1>
                   <p className="ks-hero-desc">
-                    Dedicated legal support for land disputes, MSP compliance, and insurance resolution. 
+                    Dedicated legal support for land disputes, MSP compliance, and insurance resolution.
                     Access professional legal counsel at your fingertips.
                   </p>
-                  <div className="ks-hero-actions">
-                    <button className="ks-btn-white">
-                      <FileText size={18} /> Verify Land Records
-                    </button>
-                    <button className="ks-btn-transparent">
-                      Consult AI Expert
-                    </button>
-                  </div>
+
                 </div>
                 <div className="ks-hero-right">
                   <img src="/kisan_hero.jpg" alt="Indian Farmer Digital Legal Service Illustration" className="ks-hero-image" />
@@ -110,7 +104,7 @@ export default function KisanSeva() {
                 <p className="ks-section-subtitle">Empowering farmers through visual legal literacy</p>
               </div>
               <div className="ks-video-card">
-                <div 
+                <div
                   className="ks-video-media-wrapper"
                   style={{ cursor: isPlaying ? 'default' : 'pointer' }}
                   onClick={!isPlaying ? () => setIsPlaying(true) : undefined}
@@ -127,7 +121,7 @@ export default function KisanSeva() {
                         allowFullScreen
                         style={{ border: 'none', position: 'absolute', top: 0, left: 0, width: '100%', height: '100%' }}
                       ></iframe>
-                      <button 
+                      <button
                         onClick={(e) => {
                           e.stopPropagation();
                           setIsPlaying(false);
@@ -177,7 +171,7 @@ export default function KisanSeva() {
                     An in-depth video guide on Land Records, MSP tracking, and PMFBY insurance claims designed specifically for our Annadata.
                   </p>
                   <div className="ks-video-actions">
-                    <button 
+                    <button
                       className="ks-btn-watch"
                       onClick={() => setIsPlaying(true)}
                       disabled={isPlaying}
@@ -205,7 +199,7 @@ export default function KisanSeva() {
               </div>
 
               <div className="ks-bento-grid">
-                
+
                 {/* 1. Digital Land Records (Col Span 2) */}
                 <div className="ks-bento-card ks-col-2">
                   <div className="ks-card-badge-row">
@@ -309,7 +303,7 @@ export default function KisanSeva() {
               <div className="ks-timeline-steps-container">
                 <div className="ks-timeline-line"></div>
                 <div className="ks-timeline-steps">
-                  
+
                   {/* Step 1 */}
                   <div className="ks-timeline-step-item">
                     <div className="ks-step-number-circle">1</div>

@@ -2,14 +2,13 @@ import React, { useEffect, useState } from 'react';
 import Header from './Header';
 import Footer from './Footer';
 import ConversationalFormChat from './ConversationalFormChat';
-import GovernmentApplicationDocument from './GovernmentApplicationDocument';
-import { hasGovernmentDocument } from './governmentDocumentGenerators';
 import { APPLICATION_FORMS } from './documentFormTemplates';
+import { downloadFormAsPDF } from './formPdfGenerator';
 import {
   FileText, Search, Shield, IdCard, FileBadge, Landmark,
   Car, Plane, CreditCard, Vote, Scale, AlertTriangle,
   MapPin, Heart, Users, Building2, ClipboardList, ChevronRight,
-  ArrowLeft, Download, Printer, CheckCircle2
+  ArrowLeft, Download, CheckCircle2
 } from 'lucide-react';
 import './Documents.css';
 
@@ -83,15 +82,12 @@ function ApplicationFormView({ form, onBack, initialValues }) {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
-  const handlePrint = () => {
-    const docEl = document.getElementById('government-application-document');
-    if (docEl) {
-      docEl.scrollIntoView({ behavior: 'instant', block: 'start' });
-    }
-    requestAnimationFrame(() => window.print());
+  // Opens a standalone government-formatted document in a new window
+  // and triggers the browser's Print / Save as PDF dialog.
+  // Works for ALL form types — no dependency on GovernmentApplicationDocument.
+  const handleDownload = () => {
+    downloadFormAsPDF(form, values);
   };
-
-  const showOfficialDocument = submitted && hasGovernmentDocument(form.id);
 
   return (
     <div className="documents-form-view">
@@ -134,13 +130,13 @@ function ApplicationFormView({ form, onBack, initialValues }) {
             <CheckCircle2 size={48} />
             <h3>Application Submitted Successfully</h3>
             <p>
-              {showOfficialDocument
-                ? `Your official ${form.title} has been generated below in English, Hindi, and Marathi with complete government matter. Print or download the document, sign it, attach enclosures, and submit to the concerned authority.`
-                : `Your ${form.title} has been recorded. Download or print a copy for your records and submit to the concerned authority.`}
+              Your {form.title} has been generated. Click &ldquo;Download / Print PDF&rdquo; to open
+              the government-formatted document. Sign it, attach required enclosures, and submit
+              to the concerned authority.
             </p>
             <div className="documents-form-success-actions">
-              <button type="button" className="documents-btn-primary" onClick={handlePrint}>
-                <Printer size={16} /> {showOfficialDocument ? 'Print / Download Document' : 'Print Application'}
+              <button type="button" className="documents-btn-primary" onClick={handleDownload}>
+                <Download size={16} /> Download / Print PDF
               </button>
               <button type="button" className="documents-btn-outline" onClick={handleReset}>
                 Fill New Application
@@ -208,24 +204,14 @@ function ApplicationFormView({ form, onBack, initialValues }) {
             <div className="documents-form-actions">
               <button type="submit" className="documents-btn-primary">Submit Application</button>
               <button type="button" className="documents-btn-outline" onClick={handleReset}>Reset Form</button>
-              <button type="button" className="documents-btn-outline" onClick={handlePrint}>
-                <Download size={16} /> Download / Print
+              <button type="button" className="documents-btn-outline" onClick={handleDownload}>
+                <Download size={16} /> Download / Print PDF
               </button>
             </div>
           </form>
         )}
 
-        {submitted && showOfficialDocument && (
-          <div className="documents-print-area">
-            <GovernmentApplicationDocument
-              formId={form.id}
-              values={values}
-              form={form}
-            />
-          </div>
-        )}
-
-        {submitted && !showOfficialDocument && (
+        {submitted && (
           <div className="documents-form-preview">
             <h4>Application Summary</h4>
             <div className="documents-preview-grid">

@@ -17,7 +17,7 @@ export default function AboutUs() {
   return (
     <div className="about-page-wrapper">
       <Header />
-      
+
       <main className="about-main-content">
         {/* Banner Hero */}
         <section className="about-hero">
@@ -25,7 +25,7 @@ export default function AboutUs() {
             <div className="container about-hero-inner">
               <Landmark className="hero-monument-icon" size={48} />
               <span className="about-badge">MINISTRY OF LAW & JUSTICE • GOVT OF INDIA</span>
-              <h1 className="about-hero-title">हमारे बारे में | About NALSA & Digital Justice</h1>
+              <h1 className="about-hero-title">हमारे बारे में |About  NAYA DEVA & Digital Justice</h1>
               <p className="about-hero-sub">
                 Ensuring equal access to justice, promoting digital inclusion, and delivering legal empowerment across Bharat.
               </p>
@@ -41,7 +41,7 @@ export default function AboutUs() {
             <ul className="sidebar-menu-list">
               {tabs.map((tab) => (
                 <li key={tab.id}>
-                  <button 
+                  <button
                     className={`sidebar-menu-item ${activeTab === tab.id ? 'active' : ''}`}
                     onClick={() => setActiveTab(tab.id)}
                   >
@@ -55,7 +55,7 @@ export default function AboutUs() {
             <div className="sidebar-info-banner">
               <h5>Help & Support</h5>
               <p>For official inquiries or legal aid requests, contact our central legal aid desk.</p>
-              <a href="#help" className="sidebar-info-link">NALSA Helpdesk →</a>
+              <a href="#help" className="sidebar-info-link">NAYA  DEVA Helpdesk →</a>
             </div>
           </aside>
 
@@ -68,14 +68,14 @@ export default function AboutUs() {
                   <h2>Overview & Historical Foundation</h2>
                 </div>
                 <div className="title-bottom-line"></div>
-                
+
                 <p className="content-paragraph">
-                  The National Legal Services Authority (NALSA) has been constituted under the Legal Services Authorities Act, 1987 to monitor and evaluate implementation of legal aid programs and to lay down policies and principles for making legal services available under the Act.
+                  The National Legal Services Authority (NAYA DEVA) has been constituted under the Legal Services Authorities Act, 1987 to monitor and evaluate implementation of legal aid programs and to lay down policies and principles for making legal services available under the Act.
                 </p>
                 <p className="content-paragraph">
-                  In the state levels, State Legal Services Authority has been constituted to give effect to the policies and directions of NALSA and to give free legal services to the people and conduct Lok Adalats in the State.
+                  In the state levels, State Legal Services Authority has been constituted to give effect to the policies and directions of NAYA DEVA and to give free legal services to the people and conduct Lok Adalats in the State.
                 </p>
-                
+
                 <div className="highlights-row">
                   <div className="highlight-item">
                     <h3>39+ Years</h3>
