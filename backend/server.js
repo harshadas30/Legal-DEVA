@@ -11,15 +11,16 @@ const { Buffer } = require('buffer');
 
 const app = express();
 
-const DOCS_DIR = path.join(os.homedir(), 'Documents', 'ecourt documents');
+const MITRA_DOCS_DIR = path.join(__dirname, '..', 'ecourt documents');
+const RESEARCH_DOCS_DIR = path.join(__dirname, '..', 'Legal Research doc');
 
-// Configure multer storage for document ingestion
+// Configure multer storage for document ingestion (research library)
 const storage = multer.diskStorage({
   destination: function (req, file, cb) {
-    if (!fs.existsSync(DOCS_DIR)) {
-      fs.mkdirSync(DOCS_DIR, { recursive: true });
+    if (!fs.existsSync(RESEARCH_DOCS_DIR)) {
+      fs.mkdirSync(RESEARCH_DOCS_DIR, { recursive: true });
     }
-    cb(null, DOCS_DIR);
+    cb(null, RESEARCH_DOCS_DIR);
   },
   filename: function (req, file, cb) {
     cb(null, file.originalname);
@@ -138,24 +139,8 @@ const PORT = process.env.PORT || 3001;
 const API_KEY = process.env.API_KEY || 'eci_live_7x46n1pjbjl6zpaqnl4gyfddujze7kx7';
 const ECOURTS_BASE_URL = process.env.ECOURTS_BASE_URL || 'https://webapi.ecourtsindia.com';
 
-// ── Allow requests from Vite frontend (any localhost port) ──
-app.use(cors({
-  origin: [
-    'http://localhost:5173',
-    'http://localhost:5174',
-    'http://localhost:5175',
-    'http://localhost:5176',
-    'http://localhost:5177',
-    'http://localhost:5178',
-    'http://localhost:5179',
-    'http://localhost:5180',
-    'http://127.0.0.1:5173',
-    'http://127.0.0.1:5175',
-    'http://127.0.0.1:5180',
-  ],
-  methods: ['GET', 'POST', 'OPTIONS'],
-  allowedHeaders: ['Content-Type', 'Authorization'],
-}));
+// ── Allow requests from any origin (local development and network IP support) ──
+app.use(cors());
 
 app.use(express.json());
 
@@ -297,13 +282,10 @@ function logError(reqId, msg) { console.error(`\x1b[31m[${reqId}] ❌ ${msg}\x1b
 
 async function callGeminiDirect(message, history, reqId) {
   const modelsToTry = [
-    'gemini-2.5-flash',
+    'gemini-3.1-flash-lite',
+    'gemini-3.5-flash',
     'gemini-2.5-flash-lite',
-    'gemini-2.0-flash',
-    'gemini-2.0-flash-lite',
-    'gemini-flash-latest',
-    'gemini-flash-lite-latest',
-    'gemini-pro-latest',
+    'gemini-2.5-flash',
   ];
 
   const historyDepth = (history || []).length;
@@ -364,13 +346,10 @@ async function checkAndTransliterate(message) {
   }
 
   const modelsToTry = [
-    'gemini-2.5-flash',
+    'gemini-3.1-flash-lite',
+    'gemini-3.5-flash',
     'gemini-2.5-flash-lite',
-    'gemini-2.0-flash',
-    'gemini-2.0-flash-lite',
-    'gemini-flash-latest',
-    'gemini-flash-lite-latest',
-    'gemini-pro-latest',
+    'gemini-2.5-flash',
   ];
 
   for (const modelName of modelsToTry) {
@@ -433,7 +412,7 @@ function detectSituation(msg) {
 
 
 app.post('/api/chat', async (req, res) => {
-  let { message, history } = req.body;
+  let { message, history, isResearch } = req.body;
   const reqId = `CHAT-${String(++reqCounter).padStart(4, '0')}`;
   const reqStart = Date.now();
 
@@ -479,6 +458,7 @@ app.post('/api/chat', async (req, res) => {
     const ragResponse = await axios.post(`${RAG_SERVICE_URL}/api/rag-chat`, {
       message,
       history: (history || []).slice(-10),
+      isResearch: !!isResearch
     }, { timeout: 30000 });
 
     const { text, sources, retrieved_chunks } = ragResponse.data;
@@ -683,13 +663,10 @@ Include:
   // ── Call Gemini Summary Helper with model fallbacks ──
   async function callGeminiSummary(caseData, systemInstruction, langName) {
     const modelsToTry = [
-      'gemini-2.5-flash',
+      'gemini-3.1-flash-lite',
+      'gemini-3.5-flash',
       'gemini-2.5-flash-lite',
-      'gemini-2.0-flash',
-      'gemini-2.0-flash-lite',
-      'gemini-flash-latest',
-      'gemini-flash-lite-latest',
-      'gemini-pro-latest',
+      'gemini-2.5-flash',
     ];
 
     for (const modelName of modelsToTry) {
@@ -727,14 +704,14 @@ Include:
 // 1. List all ingested files
 app.get('/api/research/documents', (req, res) => {
   try {
-    if (!fs.existsSync(DOCS_DIR)) {
+    if (!fs.existsSync(RESEARCH_DOCS_DIR)) {
       return res.json({ documents: [] });
     }
-    const files = fs.readdirSync(DOCS_DIR);
+    const files = fs.readdirSync(RESEARCH_DOCS_DIR);
     const docs = files
       .filter(f => !f.startsWith('.'))
       .map(f => {
-        const stats = fs.statSync(path.join(DOCS_DIR, f));
+        const stats = fs.statSync(path.join(RESEARCH_DOCS_DIR, f));
         return {
           name: f,
           size: stats.size,
@@ -810,7 +787,10 @@ app.get('/api/research/documents/download/:filename', (req, res) => {
     if (filename.includes('..') || filename.includes('/') || filename.includes('\\')) {
       return res.status(400).json({ error: 'Invalid filename' });
     }
-    const filePath = path.join(DOCS_DIR, filename);
+    let filePath = path.join(RESEARCH_DOCS_DIR, filename);
+    if (!fs.existsSync(filePath)) {
+      filePath = path.join(MITRA_DOCS_DIR, filename);
+    }
     if (!fs.existsSync(filePath)) {
       return res.status(404).json({ error: 'File not found' });
     }
@@ -819,6 +799,34 @@ app.get('/api/research/documents/download/:filename', (req, res) => {
   } catch (error) {
     console.error('Failed to download document:', error);
     return res.status(500).json({ error: 'Internal server error' });
+  }
+});
+
+// 5. Delete a document from research library
+app.delete('/api/research/documents/:filename', async (req, res) => {
+  try {
+    const filename = req.params.filename;
+    if (filename.includes('..') || filename.includes('/') || filename.includes('\\')) {
+      return res.status(400).json({ error: 'Invalid filename' });
+    }
+    const filePath = path.join(RESEARCH_DOCS_DIR, filename);
+    if (!fs.existsSync(filePath)) {
+      return res.status(404).json({ error: 'File not found' });
+    }
+    fs.unlinkSync(filePath);
+    console.log(`Deleted document: ${filePath}`);
+
+    try {
+      console.log('Triggering RAG database reindexing after file deletion...');
+      const reingestResponse = await axios.post(`${RAG_SERVICE_URL}/api/reingest`, {}, { timeout: 20000 });
+      return res.json({ success: true, message: 'Document deleted and index updated.', ragStatus: reingestResponse.data });
+    } catch (ragError) {
+      console.error('Failed to reindex RAG database after deletion:', ragError.message);
+      return res.json({ success: true, message: 'Document deleted, but RAG index sync failed.' });
+    }
+  } catch (error) {
+    console.error('Delete failed:', error);
+    return res.status(500).json({ error: 'Failed to delete document' });
   }
 });
 
@@ -1023,6 +1031,21 @@ app.post('/api/summarize-text', express.json(), async (req, res) => {
     return res.status(500).json({ success: false, error: err.message });
   }
 });
+
+
+// ── Serve Frontend Static Files in Production (if dist/ exists) ──
+const distPath = path.join(__dirname, '..', 'dist');
+if (fs.existsSync(distPath)) {
+  console.log(`📦 Serving React frontend assets statically from ${distPath}`);
+  app.use(express.static(distPath));
+  app.get('*', (req, res) => {
+    // Exclude API routes from static routing wildcard
+    if (req.path.startsWith('/api/')) {
+      return res.status(404).json({ error: 'API endpoint not found' });
+    }
+    res.sendFile(path.join(distPath, 'index.html'));
+  });
+}
 
 
 // ── Start server ──

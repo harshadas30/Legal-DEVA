@@ -57,9 +57,11 @@ GEMINI_API_KEY = os.environ.get(
     "AQ.Ab8RN6IjFjbW-6nLUq78GihNU250E_Ma6T7r7Uc0Av1GDn2kNQ"
 )
 
-DOCS_DIR = Path.home() / "Documents" / "ecourt documents"
+MITRA_DOCS_DIR = _PROJECT_ROOT / "ecourt documents"
+RESEARCH_DOCS_DIR = _PROJECT_ROOT / "Legal Research doc"
 CHROMA_DIR = _BACKEND_DIR / "chroma_db"
-COLLECTION_NAME = "legal_deva_docs"
+MITRA_COLLECTION = "legal_deva_docs"
+RESEARCH_COLLECTION = "legal_research_docs"
 RAG_PORT = 3002
 
 # Chunk settings
@@ -128,24 +130,50 @@ def _ms(start: float) -> str:
 
 
 # ────────────────────────────────────────────────────────────
-# Embedding model (multilingual, runs locally)
+# Embedding model & ChromaDB persistent store (Thread-Safe Background Loading)
 # ────────────────────────────────────────────────────────────
-logger.info(f'{C_MAGENTA}Loading multilingual embedding model (paraphrase-multilingual-MiniLM-L12-v2)...{C_RESET}')
-_embed_start = time.time()
-embedding_fn = SentenceTransformerEmbeddingFunction(
-    model_name="paraphrase-multilingual-MiniLM-L12-v2"   # supports Marathi, Hindi, English
-)
-logger.info(f'{C_GREEN}✅ Embedding model loaded in {_ms(_embed_start)}{C_RESET}')
+import threading
 
-# ────────────────────────────────────────────────────────────
-# ChromaDB persistent store
-# ────────────────────────────────────────────────────────────
+embedding_fn = None
+mitra_collection = None
+research_collection = None
+model_ready = False
 chroma_client = chromadb.PersistentClient(path=str(CHROMA_DIR))
-collection = chroma_client.get_or_create_collection(
-    name=COLLECTION_NAME,
-    embedding_function=embedding_fn,
-    metadata={"hnsw:space": "cosine"}
-)
+
+def wait_for_model():
+    while not model_ready:
+        time.sleep(0.5)
+
+def _bg_init_model():
+    global embedding_fn, mitra_collection, research_collection, model_ready
+    try:
+        logger.info(f'{C_MAGENTA}Loading multilingual embedding model (paraphrase-multilingual-MiniLM-L12-v2) in background...{C_RESET}')
+        _embed_start = time.time()
+        embedding_fn = SentenceTransformerEmbeddingFunction(
+            model_name="paraphrase-multilingual-MiniLM-L12-v2"   # supports Marathi, Hindi, English
+        )
+        logger.info(f'{C_GREEN}✅ Embedding model loaded in {_ms(_embed_start)}{C_RESET}')
+        
+        mitra_collection = chroma_client.get_or_create_collection(
+            name=MITRA_COLLECTION,
+            embedding_function=embedding_fn,
+            metadata={"hnsw:space": "cosine"}
+        )
+        research_collection = chroma_client.get_or_create_collection(
+            name=RESEARCH_COLLECTION,
+            embedding_function=embedding_fn,
+            metadata={"hnsw:space": "cosine"}
+        )
+        model_ready = True
+        
+        # Start background ingestion to sync local files
+        logger.info('Starting background ingestion thread to sync local files...')
+        threading.Thread(target=ingest_documents, daemon=True).start()
+    except Exception as e:
+        logger.critical(f"Failed to load embedding model: {e}")
+
+# Start the background initialization thread immediately
+threading.Thread(target=_bg_init_model, daemon=True).start()
 
 # ────────────────────────────────────────────────────────────
 # Gemini generation client
@@ -171,7 +199,9 @@ The documents are categorized into:
 ---
 
 ## LANGUAGE DETECTION RULES
-Detect the user's language from the MEANING and WORDS used, not from the script.
+1. If the user's question is written in English (using English grammar, words, or structure), you MUST answer in English. Do NOT translate it or answer in Hindi or Marathi.
+2. Detect the user's language from the MEANING and WORDS used, not from the script.
+3. If the user writes Marathi or Hindi using English letters (transliterated Roman script), answer in the respective native Devanagari script.
 
 Examples:
 Input: "mahila kayda manje kay"        → Language: Marathi  → Answer in: Marathi (Devanagari)
@@ -197,11 +227,12 @@ Answer: "महिलाओं को समानता, सुरक्षा 
 
 ## ANSWERING RULES
 1. Answer ONLY from the retrieved context provided below.
-2. Keep the answer simple and citizen-friendly.
-3. Mention relevant schemes, laws, benefits, eligibility, authorities, and required documents ONLY if they are present in the retrieved documents.
-4. Do NOT provide personal legal advice.
-5. Do NOT answer unrelated questions using your own knowledge.
-6. Format the response with bullet points and bold headings where helpful.
+2. Provide a detailed, comprehensive, and well-structured response. Do not give overly brief or summarized answers.
+3. Thoroughly cover all relevant legal arguments, statutory provisions, court observations, and case details present in the retrieved documents.
+4. Mention relevant schemes, laws, benefits, eligibility, authorities, and required documents if they are present in the retrieved documents.
+5. Do NOT provide personal legal advice.
+6. Do NOT answer unrelated questions using your own knowledge.
+7. Format the response beautifully using clear headings, bold text, and bullet points.
 
 If no relevant answer is found in the retrieved documents, respond EXACTLY as follows (in the detected language):
 
@@ -216,7 +247,7 @@ Marathi:
 
 ---
 
-Generate the final answer in the DETECTED LANGUAGE of the user, including when Marathi or Hindi is written in English letters (Roman script).
+Generate the final answer in the user's language (adhering strictly to the rules above).
 """
 
 
@@ -228,8 +259,9 @@ def generate_answer(query: str, context_text: str, history: list, req_id: str = 
 User Question:
 {query}
 
-Using ONLY the retrieved context above, generate the final answer in the detected language of the user.
-If the user wrote Marathi or Hindi in English letters (Roman script), answer in the respective Devanagari script.
+Using ONLY the retrieved context above, generate the final answer.
+CRITICAL LANGUAGE RULE: If the user's question is written in English (using English language structure/grammar/words), you MUST answer in English. Do NOT answer in Hindi or Marathi.
+If the user wrote Marathi or Hindi in Devanagari or English letters (Roman script), answer in the respective Devanagari script.
 If no relevant answer is found in the retrieved context, use the exact 'not found' phrase for the detected language."""
 
     # Build conversation history for Gemini
@@ -251,13 +283,10 @@ If no relevant answer is found in the retrieved context, use the exact 'not foun
     )
 
     models_to_try = [
-        "gemini-2.5-flash",
+        "gemini-3.1-flash-lite",
+        "gemini-3.5-flash",
         "gemini-2.5-flash-lite",
-        "gemini-2.0-flash",
-        "gemini-2.0-flash-lite",
-        "gemini-flash-latest",
-        "gemini-flash-lite-latest",
-        "gemini-pro-latest"
+        "gemini-2.5-flash",
     ]
 
     logger.info(f'[{req_id}] Gemini generation → {len(models_to_try)} model(s) to try | history: {len(history or [])} turns')
@@ -324,40 +353,67 @@ def chunk_doc_id(pdf_path: Path, idx: int) -> str:
     return hashlib.md5(f"{pdf_path.name}::{idx}".encode()).hexdigest()
 
 
-def ingest_documents():
-    if not DOCS_DIR.exists():
-        logger.error(f'Documents dir not found: {DOCS_DIR}')
-        return
+def ingest_from_dir(dir_path: Path, col):
+    if not dir_path.exists():
+        dir_path.mkdir(parents=True, exist_ok=True)
 
-    pdf_files = list(DOCS_DIR.rglob("*.pdf"))
-    logger.info(f'Found {C_BOLD}{len(pdf_files)}{C_RESET} PDFs in "{DOCS_DIR}"')
+    pdf_files = list(dir_path.rglob("*.pdf"))
+    txt_files = list(dir_path.rglob("*.txt"))
+    all_files = pdf_files + txt_files
+    logger.info(f'Found {C_BOLD}{len(all_files)}{C_RESET} documents ({len(pdf_files)} PDFs, {len(txt_files)} TXTs) in "{dir_path.name}"')
+
+    # Clean up documents from ChromaDB that are no longer in the directory
+    current_filenames = {f.name for f in all_files}
+    try:
+        all_metadata = col.get(include=["metadatas"])
+        if all_metadata and all_metadata.get("metadatas"):
+            existing_sources_in_db = {m.get("source") for m in all_metadata["metadatas"] if m and m.get("source")}
+            for db_source in existing_sources_in_db:
+                if db_source not in current_filenames:
+                    logger.info(f"   Removing deleted file '{db_source}' from ChromaDB collection...")
+                    col.delete(where={"source": db_source})
+    except Exception as e:
+        logger.error(f"Error cleaning up deleted files from ChromaDB: {e}")
 
     ingest_start = time.time()
     total_new = 0
-    for pdf_path in pdf_files:
-        category = pdf_path.parent.name
-        logger.info(f'  📄 {pdf_path.name}  [{category}]')
+    for file_path in all_files:
+        category = file_path.parent.name if file_path.parent != dir_path else "General"
+        logger.info(f'  📄 {file_path.name}  [{category}]')
 
-        text = extract_text_from_pdf(pdf_path)
-        if not text:
-            logger.warning(f'     SKIP — no extractable text in {pdf_path.name}')
+        ext = file_path.suffix.lower()
+        if ext == '.pdf':
+            text = extract_text_from_pdf(file_path)
+        elif ext == '.txt':
+            try:
+                with open(file_path, 'r', encoding='utf-8', errors='ignore') as f:
+                    text = f.read()
+            except Exception as e:
+                logger.error(f"     ERROR reading TXT file {file_path.name}: {e}")
+                continue
+        else:
+            logger.warning(f'     SKIP — unsupported format {file_path.name}')
+            continue
+
+        if not text or not text.strip():
+            logger.warning(f'     SKIP — no extractable text in {file_path.name}')
             continue
 
         chunks = chunk_text(text)
         ids, docs, metas = [], [], []
 
         for i, chunk in enumerate(chunks):
-            cid = chunk_doc_id(pdf_path, i)
-            existing = collection.get(ids=[cid])
+            cid = chunk_doc_id(file_path, i)
+            existing = col.get(ids=[cid])
             if existing["ids"]:
                 continue
             ids.append(cid)
             docs.append(chunk)
-            metas.append({"source": pdf_path.name, "category": category, "chunk_index": i})
+            metas.append({"source": file_path.name, "category": category, "chunk_index": i})
 
         if ids:
             for b in range(0, len(ids), 50):
-                collection.add(
+                col.add(
                     ids=ids[b:b+50],
                     documents=docs[b:b+50],
                     metadatas=metas[b:b+50]
@@ -368,23 +424,30 @@ def ingest_documents():
             logger.debug(f'     already indexed — skipping')
 
     logger.info(
-        f'{C_GREEN}✅ Ingestion done in {_ms(ingest_start)}{C_RESET} | '
+        f'{C_GREEN}✅ Ingestion done for {dir_path.name} in {_ms(ingest_start)}{C_RESET} | '
         f'new chunks: {C_BOLD}{total_new}{C_RESET} | '
-        f'total in DB: {C_BOLD}{collection.count()}{C_RESET}'
+        f'total in collection: {C_BOLD}{col.count()}{C_RESET}'
     )
+
+
+def ingest_documents():
+    logger.info('Starting ingestion for both Mitra and Legal Research directories...')
+    ingest_from_dir(MITRA_DOCS_DIR, mitra_collection)
+    ingest_from_dir(RESEARCH_DOCS_DIR, research_collection)
 
 
 # ────────────────────────────────────────────────────────────
 # RAG retrieval
 # ────────────────────────────────────────────────────────────
 
-def retrieve(query: str, n: int = 5, req_id: str = 'RAG-???') -> list:
-    count = collection.count()
+def retrieve(query: str, n: int = 5, req_id: str = 'RAG-???', is_research: bool = False) -> list:
+    col = research_collection if is_research else mitra_collection
+    count = col.count()
     if count == 0:
         logger.warning(f'[{req_id}] ChromaDB collection is empty — no retrieval possible')
         return []
     retr_start = time.time()
-    results = collection.query(
+    results = col.query(
         query_texts=[query],
         n_results=min(n, count),
         include=["documents", "metadatas", "distances"]
@@ -416,24 +479,24 @@ def retrieve(query: str, n: int = 5, req_id: str = 'RAG-???') -> list:
 # Flask API
 # ────────────────────────────────────────────────────────────
 app = Flask(__name__)
-CORS(app, origins=[
-    "http://localhost:5173", "http://localhost:5174",
-    "http://localhost:5175", "http://localhost:5176",
-    "http://localhost:3001"
-])
+CORS(app)
 
 
 @app.route("/health", methods=["GET"])
 def health():
+    wait_for_model()
     return jsonify({
         "status": "ok",
-        "collection_size": collection.count(),
-        "docs_dir": str(DOCS_DIR)
+        "mitra_collection_size": mitra_collection.count(),
+        "research_collection_size": research_collection.count(),
+        "mitra_docs_dir": str(MITRA_DOCS_DIR),
+        "research_docs_dir": str(RESEARCH_DOCS_DIR)
     })
 
 
 @app.route("/api/rag-chat", methods=["POST"])
 def rag_chat():
+    wait_for_model()
     req_id = _next_req_id()
     req_start = time.time()
 
@@ -444,18 +507,19 @@ def rag_chat():
 
     query = data["message"]
     history = data.get("history", [])
+    is_research = data.get("isResearch", False) or data.get("is_research", False)
 
     logger.info(LOG_SEP)
     logger.info(
         f'[{req_id}] {C_BOLD}New RAG request{C_RESET} | '
-        f'query: {len(query)} chars | history: {len(history)} msgs'
+        f'query: {len(query)} chars | history: {len(history)} msgs | research: {is_research}'
     )
     query_suffix = "…" if len(query) > 80 else ""
     logger.info(f'[{req_id}] Query: "{query[:80]}{query_suffix}"')
 
     try:
         # 1. Retrieve relevant chunks
-        chunks = retrieve(query, n=5, req_id=req_id)
+        chunks = retrieve(query, n=5, req_id=req_id, is_research=is_research)
 
         # 2. Build context block
         if chunks:
@@ -1067,9 +1131,14 @@ DOCUMENT TEXT:
 
 @app.route("/api/reingest", methods=["POST"])
 def reingest():
+    wait_for_model()
     try:
         ingest_documents()
-        return jsonify({"status": "ok", "collection_size": collection.count()})
+        return jsonify({
+            "status": "ok",
+            "mitra_collection_size": mitra_collection.count(),
+            "research_collection_size": research_collection.count()
+        })
     except Exception as e:
         return jsonify({"error": str(e)}), 500
 
@@ -1081,20 +1150,13 @@ if __name__ == "__main__":
     logger.info('═' * 54)
     logger.info(f'  {C_BOLD}Legal DEVA — RAG Service{C_RESET}')
     logger.info('═' * 54)
-    logger.info(f'  Docs    : {DOCS_DIR}')
-    logger.info(f'  ChromaDB: {CHROMA_DIR}')
-    logger.info(f'  LLM     : Gemini 2.5 Flash (with fallbacks)')
-    logger.info(f'  Embeds  : paraphrase-multilingual-MiniLM-L12-v2')
-    logger.info(f'  Port    : {RAG_PORT}')
+    logger.info(f'  Mitra Docs   : {MITRA_DOCS_DIR}')
+    logger.info(f'  Research Docs: {RESEARCH_DOCS_DIR}')
+    logger.info(f'  ChromaDB     : {CHROMA_DIR}')
+    logger.info(f'  LLM          : Gemini 2.5 Flash (with fallbacks)')
+    logger.info(f'  Embeds       : paraphrase-multilingual-MiniLM-L12-v2')
+    logger.info(f'  Port         : {RAG_PORT}')
     logger.info('═' * 54)
-
-    db_count = collection.count()
-    if db_count == 0:
-        logger.info('ChromaDB is empty — starting background ingestion thread...')
-        import threading
-        threading.Thread(target=ingest_documents, daemon=True).start()
-    else:
-        logger.info(f'{C_GREEN}ChromaDB ready — {C_BOLD}{db_count}{C_RESET}{C_GREEN} chunks indexed{C_RESET}')
 
     logger.info(f'{C_GREEN}{C_BOLD}RAG service running → http://localhost:{RAG_PORT}{C_RESET}')
     app.run(host="0.0.0.0", port=RAG_PORT, debug=False)
