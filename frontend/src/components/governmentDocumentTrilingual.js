@@ -54,9 +54,9 @@ export const TRI_COMMON = {
   declaration: tri('DECLARATION', 'घोषणा', 'घोषणा'),
   enclosures: tri('ENCLOSURES', 'संलग्नक', 'जोडपत्रे'),
   footer: tri(
-    'This is a computer-generated application prepared through the Legal DEVA Citizen Application Portal. The applicant should verify all particulars, sign the document, attach prescribed enclosures and fee, and submit the same to the concerned authority.',
-    'यह Legal DEVA नागरिक सेवा पोर्टल के माध्यम से तैयार किया गया कंप्यूटर-जनित आवेदन है। आवेदक को सभी विवरणों की पुष्टि करनी चाहिए, हस्ताक्षर करना चाहिए, निर्धारित संलग्नक और शुल्क संलग्न कर संबंधित प्राधिकारी को प्रस्तुत करना चाहिए।',
-    'हा Legal DEVA नागरिक सेवा पोर्टलद्वारे तयार केलेला संगणक-निर्मित अर्ज आहे. अर्जदाराने सर्व तपशील तपासावे, स्वाक्षरी करावी, निर्धारित जोडपत्रे व शुल्क जोडून संबंधित अधिकाऱ्याकडे सादर करावे.'
+    'This is a computer-generated application prepared through the NAYA DEVA Citizen Application Portal. The applicant should verify all particulars, sign the document, attach prescribed enclosures and fee, and submit the same to the concerned authority.',
+    'यह NAYA DEVA नागरिक सेवा पोर्टल के माध्यम से तैयार किया गया कंप्यूटर-जनित आवेदन है। आवेदक को सभी विवरणों की पुष्टि करनी चाहिए, हस्ताक्षर करना चाहिए, निर्धारित संलग्नक और शुल्क संलग्न कर संबंधित प्राधिकारी को प्रस्तुत करना चाहिए।',
+    'हा NAYA DEVA नागरिक सेवा पोर्टलद्वारे तयार केलेला संगणक-निर्मित अर्ज आहे. अर्जदाराने सर्व तपशील तपासावे, स्वाक्षरी करावी, निर्धारित जोडपत्रे व शुल्क जोडून संबंधित अधिकाऱ्याकडे सादर करावे.'
   ),
 };
 

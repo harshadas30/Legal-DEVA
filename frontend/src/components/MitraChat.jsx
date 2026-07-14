@@ -22,7 +22,7 @@ const INITIAL_MESSAGES = [
   {
     id: 1,
     role: 'assistant',
-    content: `Hello! I'm **MITRA**, your AI Legal Rights Assistant powered by Legal DEVA.\n\nI answer questions from legal documents covering:\n- 👩 **Women's Rights** (महिला हक्क / महिला अधिकार)\n- 🌾 **Farmers Rights** (शेतकरी हक्क / किसान अधिकार)\n- 👷 **Informal Workers Rights** (असंघटित कामगार हक्क)\n\nYou can ask me in **English**, **मराठी**, or **हिंदी**.`,
+    content: `Hello! I'm **MITRA**, your AI Legal Rights Assistant powered by NAYA DEVA.\n\nI answer questions from legal documents covering:\n- 👩 **Women's Rights** (महिला हक्क / महिला अधिकार)\n- 🌾 **Farmers Rights** (शेतकरी हक्क / किसान अधिकार)\n- 👷 **Informal Workers Rights** (असंघटित कामगार हक्क)\n\nYou can ask me in **English**, **मराठी**, or **हिंदी**.`,
     time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
   },
 ];
@@ -74,7 +74,15 @@ export default function MitraChat({ onClose }) {
     ];
     const el = document.createElement('a');
     el.href = URL.createObjectURL(new Blob([lines.join('\n')], {type:'text/plain;charset=utf-8'}));
-    el.download = type === 'lost_phone' ? 'police_complaint_lost_phone.txt' : 'police_complaint_lost_documents.txt';
+    if (type === 'lost_phone') {
+      el.download = 'police_complaint_lost_phone.txt';
+    } else if (type === 'lost_rti') {
+      el.download = 'rti_application.txt';
+    } else if (type === 'lost_birth_certificate') {
+      el.download = 'birth_certificate_application.txt';
+    } else {
+      el.download = 'police_complaint_lost_documents.txt';
+    }
     document.body.appendChild(el); el.click(); document.body.removeChild(el);
   };
 
@@ -407,7 +415,7 @@ export default function MitraChat({ onClose }) {
           <div className="mitra-sidebar-logo">
             <div className="mitra-logo-icon">⚖️</div>
             <div>
-              <div className="mitra-logo-name">Legal DEVA</div>
+              <div className="mitra-logo-name">NAYA DEVA</div>
               <div className="mitra-logo-sub">DEPARTMENT OF JUSTICE</div>
             </div>
           </div>
@@ -476,7 +484,10 @@ export default function MitraChat({ onClose }) {
                   {/* Situation badge */}
                   {msg.situationType && (
                     <div className={`mitra-situation-badge mitra-badge-${msg.situationType}`}>
-                      {msg.situationType === 'lost_phone' ? '📱 Lost Phone — Official Complaint Guide' : '🪪 Lost Documents — Official Complaint Guide'}
+                      {msg.situationType === 'lost_phone' && '📱 Lost Phone — Official Complaint Guide'}
+                      {msg.situationType === 'lost_documents' && '🪪 Lost Documents — Official Complaint Guide'}
+                      {msg.situationType === 'lost_rti' && '📝 RTI Application — Right to Information Guide'}
+                      {msg.situationType === 'lost_birth_certificate' && '👶 Birth Certificate — Application Guide'}
                       <span className="mitra-badge-instant">⚡ Instant</span>
                     </div>
                   )}

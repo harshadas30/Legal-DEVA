@@ -952,6 +952,16 @@
   color: #fff;
 }
 
+.mitra-badge-lost_rti {
+  background: linear-gradient(135deg, #0f766e, #0d9488);
+  color: #fff;
+}
+
+.mitra-badge-lost_birth_certificate {
+  background: linear-gradient(135deg, #b45309, #d97706);
+  color: #fff;
+}
+
 .mitra-badge-instant {
   font-size: 10px;
   background: rgba(255,255,255,0.22);

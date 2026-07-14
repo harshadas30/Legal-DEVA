@@ -1,6 +1,6 @@
 #!/bin/bash
 # ─────────────────────────────────────────────────────────────
-#  Legal DEVA — Production & Development Start Script
+#  NAYA DEVA — Production & Development Start Script
 #  Usage: bash start-all.sh
 # ─────────────────────────────────────────────────────────────
 
@@ -8,12 +8,14 @@
 cd "$(dirname "$0")"
 
 echo "=========================================================="
-echo "          Legal DEVA Setup & Relaunch Script"
+echo "          NAYA DEVA Setup & Relaunch Script"
 echo "=========================================================="
 
 # 1. Install Node dependencies
-echo "📦 Installing root dependencies..."
+echo "📦 Installing root workspace dependencies..."
 npm install
+echo "📦 Installing frontend dependencies..."
+cd frontend && npm install && cd ..
 echo "📦 Installing backend dependencies..."
 cd backend && npm install && cd ..
 
@@ -28,11 +30,11 @@ source venv/bin/activate || source venv/Scripts/activate
 
 echo "📥 Installing python packages..."
 pip install --upgrade pip
-pip install -r requirements.txt
+pip install -r python-rag-service/requirements.txt
 
 # 3. Build frontend for production serving (highly recommended for deployment)
 echo "🏗️ Building Frontend React application..."
-npm run build
+cd frontend && npm run build && cd ..
 
 echo "=========================================================="
 echo "  ✅ Setup complete."

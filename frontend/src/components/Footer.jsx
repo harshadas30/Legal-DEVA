@@ -15,7 +15,7 @@ export default function Footer() {
             <div className="footer-logo">
               <span className="footer-emblem"></span>
               <div>
-                <div className="footer-brand">Legal DEVA</div>
+                <div className="footer-brand">NAYA DEVA</div>
                 <div className="footer-brand-sub">NAYA DEVA & Digital Justice</div>
               </div>
             </div>
@@ -53,7 +53,7 @@ export default function Footer() {
               <p>New Delhi – 110 011</p>
               <p className="mt-8"> +91-11-23388922</p>
 
-              <p>nalsa@nic.in</p>
+              <p>nayadeva@nic.in</p>
             </address>
 
           </div>
@@ -65,7 +65,7 @@ export default function Footer() {
       <div className="footer-bottom">
         <div className="container footer-bottom-inner">
           <span>Copyright @ 2024
-            National Legal Services Authority, Government of India. All rights reserved.</span>
+            Naya Deva, Government of India. All rights reserved.</span>
           <div className="footer-bottom-links">
             <a href="#" id="Privacy policies">Privacy Policies</a>
             <a href="#" id="website-policies">Website Policies</a>

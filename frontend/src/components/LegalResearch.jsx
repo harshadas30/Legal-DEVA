@@ -200,12 +200,17 @@ export default function LegalResearch() {
     setLoading(true);
 
     try {
+      const historyPayload = messages
+        .filter(m => m.role === 'user' || m.role === 'assistant')
+        .slice(-10)
+        .map(m => ({ role: m.role, content: m.content }));
+
       const res = await fetch(`${BACKEND_URL}/api/chat`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           message: userText,
-          history: [], // Standalone research queries
+          history: historyPayload,
           isResearch: true
         })
       });

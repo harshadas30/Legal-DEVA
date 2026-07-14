@@ -46,14 +46,14 @@ export default function Header() {
               className="logo-emblem" />
 
             <div className="brand-text">
-              <div className="brand-subtitle">राष्ट्रीय विधिक सेवा प्राधिकरण | Ministry of Law & Justice, Govt. of India</div>
-              <div className="brand-title">NATIONAL LEGAL SERVICES AUTHORITY</div>
+              <div className="brand-subtitle">न्याय देवा | Ministry of Law & Justice, Govt. of India</div>
+              <div className="brand-title">NYAY  DEVA</div>
 
             </div>
           </div>
           <div className="brand-actions">
             <div className="search-box">
-              <input type="text" placeholder="Search nalsa.gov.in..." id="global-search" />
+              <input type="text" placeholder="Search nayadeva.gov.in..." id="global-search" />
               <button aria-label="search">🔍</button>
             </div>
             <button className="btn-primary" id="legal-aid-btn">Sign in </button>

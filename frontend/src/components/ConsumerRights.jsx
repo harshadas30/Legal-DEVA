@@ -215,7 +215,7 @@ export default function ConsumerRights() {
           {/* Footer inside main wrapper */}
           <footer className="cr-footer">
             <div className="cr-footer-left">
-              <strong>LEGAL DEVA</strong>
+              <strong>NAYA DEVA</strong>
               <span>© 2024 Ministry of Law and Justice, Government of India.</span>
             </div>
             <div className="cr-footer-right">

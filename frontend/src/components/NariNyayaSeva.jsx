@@ -214,7 +214,7 @@ export default function NariNyayaSeva() {
           {/* Footer inside main wrapper */}
           <footer className="nns-footer">
             <div className="nns-footer-left">
-              <strong>LEGAL DEVA</strong>
+              <strong>NAYA DEVA</strong>
               <span>© 2024 Ministry of Law and Justice, Government of India.</span>
             </div>
             <div className="nns-footer-right">

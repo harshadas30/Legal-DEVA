@@ -229,7 +229,7 @@ export default function TrackCase() {
                   <Scale size={24} color="#fff" />
                 </div>
                 <div className="tc-logo-text">
-                  <span className="tc-brand-name">Legal DEVA</span>
+                  <span className="tc-brand-name">NAYA DEVA</span>
                   <span className="tc-brand-sub">AI Judicial Portal</span>
                 </div>
               </Link>
@@ -528,7 +528,7 @@ export default function TrackCase() {
                             );
                           })}
                         </div>
-                        <span className="tc-summary-badge">Powered by Legal DEVA AI</span>
+                        <span className="tc-summary-badge">Powered by NAYA DEVA AI</span>
                       </div>
                     </div>
                     <div className="tc-summary-body">
@@ -693,8 +693,8 @@ export default function TrackCase() {
           <footer className="tc-footer">
             <div className="tc-footer-left">
               <Scale size={16} />
-              <strong>Legal DEVA</strong>
-              <span>© 2024 Legal DEVA - Department of Justice, Government of India</span>
+              <strong>NAYA DEVA</strong>
+              <span>© 2024 NAYA DEVA - Department of Justice, Government of India</span>
             </div>
             <div className="tc-footer-right">
               <a href="#privacy">Privacy Policy</a>

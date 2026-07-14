@@ -70,7 +70,7 @@ export default function AboutUs() {
                 <div className="title-bottom-line"></div>
 
                 <p className="content-paragraph">
-                  The National Legal Services Authority (NAYA DEVA) has been constituted under the Legal Services Authorities Act, 1987 to monitor and evaluate implementation of legal aid programs and to lay down policies and principles for making legal services available under the Act.
+                  NAYA DEVA has been constituted under the Legal Services Authorities Act, 1987 to monitor and evaluate implementation of legal aid programs and to lay down policies and principles for making legal services available under the Act.
                 </p>
                 <p className="content-paragraph">
                   In the state levels, State Legal Services Authority has been constituted to give effect to the policies and directions of NAYA DEVA and to give free legal services to the people and conduct Lok Adalats in the State.
@@ -105,7 +105,7 @@ export default function AboutUs() {
                 </div>
 
                 <p className="content-paragraph">
-                  Our digital initiative, <strong>Legal DEVA</strong>, serves as a core technology instrument to satisfy Article 39A by bringing responsive legal assistance directly to Indian citizens via secure AI nodes.
+                  Our digital initiative, <strong>NAYA DEVA</strong>, serves as a core technology instrument to satisfy Article 39A by bringing responsive legal assistance directly to Indian citizens via secure AI nodes.
                 </p>
               </div>
             )}

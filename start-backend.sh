@@ -1,6 +1,6 @@
 #!/bin/bash
 # ─────────────────────────────────────────────────────────────
-#  Legal DEVA — Backend Restart Script
+#  NAYA DEVA — Backend Restart Script
 #  Run from project root: bash start-backend.sh
 # ─────────────────────────────────────────────────────────────
 
@@ -8,7 +8,7 @@ cd "$(dirname "$0")"
 
 echo ""
 echo "╔══════════════════════════════════════════════════╗"
-echo "║        Legal DEVA — Backend Restart              ║"
+echo "║        NAYA DEVA — Backend Restart               ║"
 echo "╚══════════════════════════════════════════════════╝"
 
 # ── Kill whatever is on port 3001 ──

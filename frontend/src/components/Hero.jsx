@@ -65,7 +65,7 @@ export default function Hero() {
 
           <div className="hero-btns">
             <button className="btn-primary hero-btn" style={{ background: '#fff', color: 'var(--navy)', fontWeight: '800' }}>
-              {s.cta1 === 'Find Legal Aid' ? 'ASK LEGAL DEVA ⚡' : s.cta1 === 'Explore Services' ? 'EXPLORE SERVICES 🔍' : 'TRACK MY CASE 📋'}
+              {s.cta1 === 'Find Legal Aid' ? 'ASK NAYA DEVA ⚡' : s.cta1 === 'Explore Services' ? 'EXPLORE SERVICES 🔍' : 'TRACK MY CASE 📋'}
             </button>
 
             <button className="btn-outline hero-btn" style={{ borderColor: 'rgba(255,255,255,0.3)', color: '#fff', fontWeight: '800' }}>

@@ -21,7 +21,7 @@ const services = [
     tag: 'AI SUPPORT',
     tagColor: '#fbf0f8',
     tagTextColor: '#9c27b0',
-    title: 'AI Legal Assistant',
+    title: 'ASK MITRA ',
     desc: 'Instant AI-driven legal query resolution and primary documentation assistance in 22 languages.',
     cta: 'START CHAT'
   },
@@ -31,9 +31,9 @@ const services = [
     tag: 'HELP DESK',
     tagColor: '#f0f4f8',
     tagTextColor: '#0f3263',
-    title: 'Multilingual Help Desk',
-    desc: 'Voice and chat support in Marathi, Hindi, Gujarati, Kannada, and English for immediate citizen assistance.',
-    cta: 'CONTACT HELPDESK'
+    title: 'Help Desk (मदत केंद्र )',
+    desc: 'Get instant voice and chat assistance for government services in Marathi, Hindi, Gujarati, Kannada, and English. Our support team is here to guide you through every step.',
+    cta: 'CONTACT HELP DESK'
   },
   {
     id: 'awareness',
@@ -62,14 +62,14 @@ export default function CitizenServices() {
             </div>
             <a href="#" className="explore-all" id="explore-all-services" style={{ color: '#0f3263', fontWeight: 'bold' }}>EXPLORE ALL SERVICES →</a>
           </div>
-          
+
           <div className="services-grid">
             {services.map(s => (
               <div key={s.id} className="service-card" id={`service-${s.id}`}>
                 <div className="service-image-container">
                   <img src={s.image} alt={s.title} className="service-image" />
                 </div>
-                
+
                 <div className="service-content">
                   <span className="service-badge" style={{ background: s.tagColor, color: s.tagTextColor }}>{s.tag}</span>
                   <h3 className="service-title">{s.title}</h3>

@@ -1,18 +1,22 @@
 @echo off
 :: ─────────────────────────────────────────────────────────────
-::  Legal DEVA — Windows Setup & Launch Script
+::  NAYA DEVA — Windows Setup & Launch Script
 ::  Usage: Double-click start-all.bat or run from cmd/powershell
 :: ─────────────────────────────────────────────────────────────
 
-title Legal DEVA Portal Setup & Startup
+title NAYA DEVA Portal Setup & Startup
 
 echo ==========================================================
-echo           Legal DEVA Setup ^& Relaunch Script (Windows)
+echo           NAYA DEVA Setup ^& Relaunch Script (Windows)
 echo ==========================================================
 
 :: 1. Install Node dependencies
-echo 📦 Installing root dependencies...
+echo 📦 Installing root workspace dependencies...
 call npm install
+echo 📦 Installing frontend dependencies...
+cd frontend
+call npm install
+cd ..
 echo 📦 Installing backend dependencies...
 cd backend
 call npm install
@@ -28,11 +32,13 @@ if not exist "venv" (
 echo 📥 Installing python packages...
 call venv\Scripts\activate.bat
 python -m pip install --upgrade pip
-pip install -r requirements.txt
+pip install -r python-rag-service\requirements.txt
 
 :: 3. Build frontend for production serving
 echo 🏗️ Building Frontend React application...
+cd frontend
 call npm run build
+cd ..
 
 echo ==========================================================
 echo   ✅ Setup complete.

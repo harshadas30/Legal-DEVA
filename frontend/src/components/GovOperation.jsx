@@ -113,8 +113,11 @@ export default function GovOperation() {
     if (uploadedFileType === 'pdf') {
       generateAISummaryForPDF(uploadedFile, uploadedFileName, newLogTime, lang);
     } else {
-      const textToSummarize = rawTextContent || editedParas.join('\n');
-      generateAISummaryForText(textToSummarize, uploadedFileName, newLogTime, lang);
+      if (!rawTextContent) {
+        showToast('Source document text unavailable. Please re-upload the file to translate.');
+        return;
+      }
+      generateAISummaryForText(rawTextContent, uploadedFileName, newLogTime, lang);
     }
   };
 
@@ -369,7 +372,7 @@ export default function GovOperation() {
       setEditedParas([
         'The PDF document preview has been loaded successfully in the viewer.',
         'However, the AI Summarizer encountered a network or API quota error while generating the summary.',
-        'Please verify that the Legal DEVA Node backend server on port 3001 is active and your internet connection is stable.',
+        'Please verify that the NAYA DEVA Node backend server on port 3001 is active and your internet connection is stable.',
         'You can view the document natively in the PDF preview tab above.'
       ]);
       setLogs(prev => [
@@ -422,7 +425,7 @@ export default function GovOperation() {
       setEditedSubject('Generating AI Summary...');
       setEditedParas(['Please wait while the Sovereign AI parses and generates a professional summary for the document...']);
 
-      generateAISummaryForPDF(file, name, newLogTime);
+      generateAISummaryForPDF(file, name, newLogTime, summaryLang);
     } else if (extension === 'txt') {
       setUploadedFileType('txt');
       setUploadedFileUrl('');
@@ -431,7 +434,7 @@ export default function GovOperation() {
       reader.onload = (event) => {
         const text = event.target.result;
         setRawTextContent(text);
-        generateAISummaryForText(text, name, newLogTime);
+        generateAISummaryForText(text, name, newLogTime, summaryLang);
       };
       reader.readAsText(file);
     } else {
@@ -451,7 +454,7 @@ export default function GovOperation() {
             if (lines.length > 0) {
               const text = lines.join('\n');
               setRawTextContent(text);
-              generateAISummaryForText(text, name, newLogTime);
+              generateAISummaryForText(text, name, newLogTime, summaryLang);
             } else {
               throw new Error("No readable text found in .doc file.");
             }
@@ -473,7 +476,7 @@ export default function GovOperation() {
           .then((paras) => {
             const text = paras.join('\n');
             setRawTextContent(text);
-            generateAISummaryForText(text, name, newLogTime);
+            generateAISummaryForText(text, name, newLogTime, summaryLang);
           })
           .catch((err) => {
             console.warn('docx offline parsing failed, attempting binary text extraction:', err);
@@ -482,7 +485,7 @@ export default function GovOperation() {
               if (lines.length > 0) {
                 const text = lines.join('\n');
                 setRawTextContent(text);
-                generateAISummaryForText(text, name, newLogTime);
+                generateAISummaryForText(text, name, newLogTime, summaryLang);
               } else {
                 throw new Error("No readable text found.");
               }
@@ -545,7 +548,7 @@ export default function GovOperation() {
     fetch(`http://${window.location.hostname}:3001/api/summarize-text`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ text: combinedText, filename: uploadedFileName })
+      body: JSON.stringify({ text: combinedText, filename: uploadedFileName, language: summaryLang })
     })
       .then(res => {
         if (!res.ok) throw new Error('Summarization endpoint returned error status');
@@ -649,8 +652,8 @@ export default function GovOperation() {
           <Link to="/" className="ops-brand-link">
             <img src="/ashoka-emble.png" alt="Ashoka Pillar Logo" className="ops-emblem" />
             <div className="ops-brand-text">
-              <span className="ops-brand-hindi">राष्ट्रीय विधिक सेवा प्राधिकरण</span>
-              <span className="ops-brand-english">NATIONAL LEGAL SERVICES AUTHORITY</span>
+              <span className="ops-brand-hindi">नया देवा</span>
+              <span className="ops-brand-english">NAYA DEVA</span>
               <span className="ops-brand-sub">Gov Operations Portal | Department of Justice, Govt. of India</span>
             </div>
           </Link>
@@ -894,7 +897,7 @@ export default function GovOperation() {
               <div className="ai-summary-paper">
                 <div className="doc-inner-header">
                   <img src="/ashoka-emble.png" alt="Ashoka emblem" className="doc-emblem-small" />
-                  <h4>NATIONAL LEGAL SERVICES AUTHORITY</h4>
+                  <h4>NAYA DEVA</h4>
                   <span className="doc-dept-sub">GOVERNMENT OF INDIA</span>
                 </div>
 
